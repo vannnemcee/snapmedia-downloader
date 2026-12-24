@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SnapMedia Logo">
+  <rect x="6" y="6" width="52" height="52" rx="6" fill="#221f1c" />
+  <rect x="3" y="3" width="52" height="52" rx="6" fill="#f08a3c" stroke="#221f1c" stroke-width="3.5" />
+  <path
+    d="M39.5 18.5C37 15.8 33.4 14.5 29.3 14.5C22.4 14.5 18 18 18 22.8C18 27.9 22.3 29.7 28.9 31C34.2 32 37.2 33 37.2 36.2C37.2 39.2 34.4 41.2 29.5 41.2C25.3 41.2 22 39.8 19.6 37.3"
+    fill="none"
+    stroke="#221f1c"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M29.5 39.5V46.5M24.2 41.8L29.5 47.2L34.8 41.8"
+    fill="none"
+    stroke="#221f1c"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
