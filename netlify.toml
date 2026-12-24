@@ -6,3 +6,8 @@
   from = "/api/youtube"
   to = "/.netlify/functions/youtube"
   status = 200
+
+[[redirects]]
+  from = "/api/social"
+  to = "/.netlify/functions/social"
+  status = 200

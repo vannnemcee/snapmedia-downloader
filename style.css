@@ -709,8 +709,8 @@ code {
 /* Landing platform cards */
 .platform-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .platform-card {
@@ -1459,6 +1459,12 @@ code {
 
 .lightbox-dl {
   min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .platform-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Responsive */
