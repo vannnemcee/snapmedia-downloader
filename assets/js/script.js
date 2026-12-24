@@ -587,7 +587,7 @@ function renderHomeView() {
         <article class="platform-card">
           <div class="platform-card-top">
             <h2>YouTube</h2>
-            <span class="platform-tag">3 / hari</span>
+            <span class="platform-tag">5 / hari</span>
           </div>
           <p class="platform-desc">
             Pilih resolusi video MP4 atau format audio dari tautan <code>youtube.com</code> dan <code>youtu.be</code>.
@@ -698,7 +698,7 @@ function renderAboutView() {
           </div>
           <ul class="platform-list">
             <li><strong>TikTok:</strong> video MP4 (tersedia opsi HD), slide foto satu per satu, dan audio.</li>
-            <li><strong>YouTube:</strong> pilih kualitas MP4 atau audio dengan batas 3 unduhan per hari.</li>
+            <li><strong>YouTube:</strong> pilih kualitas MP4 atau audio dengan batas 5 unduhan per hari.</li>
             <li><strong>Instagram, Facebook &amp; X:</strong> unduh video publik langsung dari tautan postingan.</li>
           </ul>
           <a href="/" class="secondary-btn platform-btn" data-route="home">Kembali ke Beranda</a>
@@ -837,7 +837,7 @@ function initDownloaderPage(platform) {
   const HISTORY_KEY = `media_downloader_history_${platform}_v1`;
   const MAX_HISTORY = 5;
   const YT_QUOTA_KEY = "media_downloader_yt_quota_v1";
-  const YT_DAILY_LIMIT = 3;
+  const YT_DAILY_LIMIT = 5;
 
   function getTodayKey() {
     const now = new Date();

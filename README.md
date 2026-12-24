@@ -1,6 +1,6 @@
 # SnapMedia Downloader
 
-Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, slide foto, audio), **YouTube** (pilih kualitas MP4/audio dengan batas harian 3 unduhan per browser), **Instagram**, **Facebook**, dan **X (Twitter)**.
+Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, slide foto, audio), **YouTube** (pilih kualitas MP4/audio dengan batas harian 5 unduhan per browser), **Instagram**, **Facebook**, dan **X (Twitter)**.
 
 ## Struktur Folder
 
