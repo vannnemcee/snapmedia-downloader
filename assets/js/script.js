@@ -350,9 +350,7 @@ function initDownloaderPage(platform) {
           makeCode("youtube.com"),
           document.createTextNode(" dan "),
           makeCode("youtu.be"),
-          document.createTextNode(" (memerlukan "),
-          makeCode("node server.js"),
-          document.createTextNode(").")
+          document.createTextNode(".")
         );
       }
       return;
