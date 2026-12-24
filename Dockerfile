@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY server.js index.html tiktok-downloader.html youtube-downloader.html instagram-downloader.html facebook-downloader.html x-downloader.html ./
+COPY server.js index.html about.html tiktok-downloader.html youtube-downloader.html instagram-downloader.html facebook-downloader.html x-downloader.html ./
 COPY assets ./assets
 
 ENV NODE_ENV=production

@@ -7,6 +7,7 @@ Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio),
 ```text
 .
 ├── index.html                  # Landing page utama
+├── about.html                  # Halaman tentang pembuat & proyek
 ├── tiktok-downloader.html      # Halaman TikTok Downloader
 ├── youtube-downloader.html     # Halaman YouTube Downloader
 ├── instagram-downloader.html   # Halaman Instagram Downloader

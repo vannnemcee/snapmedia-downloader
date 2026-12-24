@@ -36,3 +36,8 @@
   from = "/x"
   to = "/x-downloader.html"
   status = 301
+
+[[redirects]]
+  from = "/tentang"
+  to = "/about.html"
+  status = 301
