@@ -783,13 +783,27 @@ function initDownloaderPage(platform) {
     const actions = document.createElement("div");
     actions.className = "preview-actions";
 
+    if (isSafeHttpUrl(data.hdplay)) {
+      const hdLink = document.createElement("a");
+      hdLink.className = "download-btn";
+      hdLink.href = data.hdplay;
+      hdLink.target = "_blank";
+      hdLink.rel = "noopener noreferrer";
+      hdLink.download = data.id ? `tiktok-${data.id}-hd.mp4` : "tiktok-hd.mp4";
+      hdLink.append(createIcon("download"), document.createTextNode("Unduh MP4 HD"));
+      actions.append(hdLink);
+    }
+
     const downloadLink = document.createElement("a");
-    downloadLink.className = "download-btn";
+    downloadLink.className = isSafeHttpUrl(data.hdplay) ? "secondary-btn" : "download-btn";
     downloadLink.href = data.play;
     downloadLink.target = "_blank";
     downloadLink.rel = "noopener noreferrer";
     downloadLink.download = data.id ? `tiktok-${data.id}.mp4` : "tiktok.mp4";
-    downloadLink.append(createIcon("download"), document.createTextNode("Unduh MP4"));
+    downloadLink.append(
+      createIcon("download"),
+      document.createTextNode(isSafeHttpUrl(data.hdplay) ? "Unduh MP4 Standar" : "Unduh MP4")
+    );
 
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
@@ -911,7 +925,7 @@ function initDownloaderPage(platform) {
 
   async function fetchTikTok(url) {
     showStatus("Mengambil data postingan TikTok...", "info");
-    const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`;
+    const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
     const res = await fetch(apiUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
