@@ -94,8 +94,18 @@ function initPaperTilt() {
 initScrollReveals();
 initPaperTilt();
 
-/* Shared downloader logic for tiktok.html, youtube.html, and sosmed.html */
-if (pageMode === "tiktok" || pageMode === "youtube" || pageMode === "social") {
+const SUPPORTED_PAGES = ["tiktok", "youtube", "instagram", "facebook", "x"];
+const SOCIAL_PAGES = ["instagram", "facebook", "x"];
+const PLATFORM_LABELS = {
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  x: "X (Twitter)",
+};
+
+/* Shared downloader logic for all downloader pages */
+if (SUPPORTED_PAGES.includes(pageMode)) {
   initDownloaderPage(pageMode);
 } else {
   document.addEventListener("keydown", (event) => {
@@ -237,7 +247,7 @@ function initDownloaderPage(platform) {
         return { platform: "youtube", kind: "standard" };
       }
       if (host === "instagram.com" || host.endsWith(".instagram.com")) {
-        return { platform: "social", sub: "Instagram" };
+        return { platform: "instagram", kind: "standard" };
       }
       if (
         host === "facebook.com" ||
@@ -245,7 +255,7 @@ function initDownloaderPage(platform) {
         host === "fb.watch" ||
         host.endsWith(".fb.watch")
       ) {
-        return { platform: "social", sub: "Facebook" };
+        return { platform: "facebook", kind: "standard" };
       }
       if (
         host === "x.com" ||
@@ -253,7 +263,7 @@ function initDownloaderPage(platform) {
         host === "twitter.com" ||
         host.endsWith(".twitter.com")
       ) {
-        return { platform: "social", sub: "X (Twitter)" };
+        return { platform: "x", kind: "standard" };
       }
       return null;
     } catch {
@@ -312,15 +322,23 @@ function initDownloaderPage(platform) {
           makeCode("vm.tiktok.com"),
           document.createTextNode(".")
         );
-      } else if (platform === "social") {
+      } else if (platform === "instagram") {
         urlHint.replaceChildren(
-          document.createTextNode("Mendukung "),
+          document.createTextNode("Mendukung tautan publik "),
           makeCode("instagram.com"),
-          document.createTextNode(", "),
+          document.createTextNode(" (Reels dan postingan).")
+        );
+      } else if (platform === "facebook") {
+        urlHint.replaceChildren(
+          document.createTextNode("Mendukung tautan publik "),
           makeCode("facebook.com"),
-          document.createTextNode(", "),
+          document.createTextNode(" dan "),
           makeCode("fb.watch"),
-          document.createTextNode(", "),
+          document.createTextNode(".")
+        );
+      } else if (platform === "x") {
+        urlHint.replaceChildren(
+          document.createTextNode("Mendukung tautan publik "),
           makeCode("x.com"),
           document.createTextNode(" dan "),
           makeCode("twitter.com"),
@@ -341,35 +359,23 @@ function initDownloaderPage(platform) {
     }
 
     const detected = getUrlPlatform(value);
+    const currentLabel = PLATFORM_LABELS[platform] || platform;
     if (detected && detected.platform === platform) {
       inputWrap.dataset.state = "valid";
       urlHint.dataset.state = "valid";
       urlHint.textContent =
-        platform === "tiktok"
-          ? detected.kind === "short"
-            ? "Tautan pendek TikTok terdeteksi. Siap diunduh."
-            : "Tautan TikTok terdeteksi. Siap diunduh."
-          : platform === "social"
-            ? `Tautan ${detected.sub} terdeteksi. Siap diproses.`
-            : "Tautan YouTube terdeteksi. Siap diproses.";
+        platform === "tiktok" && detected.kind === "short"
+          ? "Tautan pendek TikTok terdeteksi. Siap diunduh."
+          : `Tautan ${currentLabel} terdeteksi. Siap diproses.`;
     } else if (detected && detected.platform !== platform) {
+      const otherLabel = PLATFORM_LABELS[detected.platform] || detected.platform;
       inputWrap.dataset.state = "invalid";
       urlHint.dataset.state = "invalid";
-      urlHint.textContent =
-        detected.platform === "youtube"
-          ? "Ini tautan YouTube. Buka halaman YouTube untuk mengunduhnya."
-          : detected.platform === "social"
-            ? `Ini tautan ${detected.sub}. Buka halaman IG / FB / X untuk mengunduhnya.`
-            : "Ini tautan TikTok. Buka halaman TikTok untuk mengunduhnya.";
+      urlHint.textContent = `Ini tautan ${otherLabel}. Buka halaman ${otherLabel} untuk mengunduhnya.`;
     } else {
       inputWrap.dataset.state = "invalid";
       urlHint.dataset.state = "invalid";
-      urlHint.textContent =
-        platform === "tiktok"
-          ? "Bukan tautan TikTok. Salin URL lengkap dari tombol Bagikan."
-          : platform === "social"
-            ? "Bukan tautan Instagram, Facebook, atau X."
-            : "Bukan tautan YouTube. Salin URL lengkap dari tombol Bagikan.";
+      urlHint.textContent = `Bukan tautan ${currentLabel}. Salin URL lengkap dari tombol Bagikan.`;
     }
   }
 
@@ -1117,7 +1123,8 @@ function initDownloaderPage(platform) {
   }
 
   async function checkSocialServer() {
-    if (!serverStatus || platform !== "social") return;
+    if (!serverStatus || !SOCIAL_PAGES.includes(platform)) return;
+    const label = PLATFORM_LABELS[platform];
     try {
       const res = await fetch("/.netlify/functions/social?health=1");
       if (!res.ok) throw new Error("not ok");
@@ -1125,15 +1132,15 @@ function initDownloaderPage(platform) {
       serverStatus.hidden = false;
       if (data.configured) {
         serverStatus.dataset.state = "ready";
-        serverStatus.textContent = "Layanan IG, FB & X aktif.";
+        serverStatus.textContent = `Layanan ${label} aktif.`;
       } else {
         serverStatus.dataset.state = "warn";
-        serverStatus.textContent = "Layanan IG, FB & X belum dikonfigurasi.";
+        serverStatus.textContent = `Layanan ${label} belum dikonfigurasi.`;
       }
     } catch {
       serverStatus.hidden = false;
       serverStatus.dataset.state = "warn";
-      serverStatus.textContent = "Layanan IG, FB & X tersedia saat online di Netlify.";
+      serverStatus.textContent = `Layanan ${label} tersedia saat online di Netlify.`;
     }
   }
 
@@ -1178,15 +1185,9 @@ function initDownloaderPage(platform) {
   async function download() {
     const url = urlInput.value.trim();
 
+    const label = PLATFORM_LABELS[platform] || platform;
     if (!url) {
-      showStatus(
-        platform === "tiktok"
-          ? "Masukkan tautan postingan TikTok terlebih dahulu."
-          : platform === "social"
-            ? "Masukkan tautan Instagram, Facebook, atau X terlebih dahulu."
-            : "Masukkan tautan video YouTube terlebih dahulu.",
-        "error"
-      );
+      showStatus(`Masukkan tautan ${label} terlebih dahulu.`, "error");
       pulseClass(inputWrap, "is-shake");
       urlInput.focus();
       return;
@@ -1194,28 +1195,15 @@ function initDownloaderPage(platform) {
 
     const detected = getUrlPlatform(url);
     if (!detected) {
-      showStatus(
-        platform === "tiktok"
-          ? "Tautan tidak valid. Salin URL lengkap dari TikTok."
-          : platform === "social"
-            ? "Tautan tidak valid. Salin URL dari Instagram, Facebook, atau X."
-            : "Tautan tidak valid. Salin URL lengkap dari YouTube.",
-        "error"
-      );
+      showStatus(`Tautan tidak valid. Salin URL lengkap dari ${label}.`, "error");
       pulseClass(inputWrap, "is-shake");
       urlInput.focus();
       return;
     }
 
     if (detected.platform !== platform) {
-      showStatus(
-        detected.platform === "youtube"
-          ? "Ini tautan YouTube. Silakan buka halaman YouTube."
-          : detected.platform === "social"
-            ? `Ini tautan ${detected.sub}. Silakan buka halaman IG / FB / X.`
-            : "Ini tautan TikTok. Silakan buka halaman TikTok.",
-        "error"
-      );
+      const otherLabel = PLATFORM_LABELS[detected.platform] || detected.platform;
+      showStatus(`Ini tautan ${otherLabel}. Silakan buka halaman ${otherLabel}.`, "error");
       pulseClass(inputWrap, "is-shake");
       return;
     }
@@ -1224,7 +1212,7 @@ function initDownloaderPage(platform) {
     try {
       if (platform === "youtube") {
         await fetchYouTube(url);
-      } else if (platform === "social") {
+      } else if (SOCIAL_PAGES.includes(platform)) {
         await fetchSocial(url);
       } else {
         await fetchTikTok(url);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f6f1e8" />
-  <title>Instagram, Facebook &amp; X Downloader · SnapMedia Downloader</title>
+  <title>X (Twitter) Downloader · SnapMedia Downloader</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -14,7 +14,7 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-page="social">
+<body data-page="x">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">
@@ -32,8 +32,9 @@
         <a href="index.html" class="nav-link">Beranda</a>
         <a href="tiktok.html" class="nav-link">TikTok</a>
         <a href="youtube.html" class="nav-link">YouTube</a>
-        <a href="sosmed.html" class="nav-link is-active" aria-current="page">IG / FB / X</a>
-        <a href="#historySection" id="navHistory" class="nav-link" hidden>Riwayat</a>
+        <a href="instagram.html" class="nav-link">Instagram</a>
+        <a href="facebook.html" class="nav-link">Facebook</a>
+        <a href="x.html" class="nav-link is-active" aria-current="page">X</a>
       </nav>
 
       <div class="header-actions">
@@ -59,48 +60,37 @@
       <a href="index.html" class="mobile-menu-link">Beranda</a>
       <a href="tiktok.html" class="mobile-menu-link">TikTok Downloader</a>
       <a href="youtube.html" class="mobile-menu-link">YouTube Downloader</a>
-      <a href="sosmed.html" class="mobile-menu-link is-active" aria-current="page">IG / FB / X</a>
-      <a href="#historySection" id="mobileNavHistory" class="mobile-menu-link" hidden>Riwayat</a>
+      <a href="instagram.html" class="mobile-menu-link">Instagram Downloader</a>
+      <a href="facebook.html" class="mobile-menu-link">Facebook Downloader</a>
+      <a href="x.html" class="mobile-menu-link is-active" aria-current="page">X Downloader</a>
     </div>
   </header>
 
   <main>
     <section class="hero-band" aria-labelledby="page-title">
       <div class="hero-inner">
-        <h1 id="page-title">Download Instagram, Facebook &amp; X</h1>
+        <h1 id="page-title">Download Video X (Twitter)</h1>
 
         <form id="downloadForm" class="downloader-bar" novalidate>
-          <label class="sr-only" for="urlInput">Tautan Instagram, Facebook, atau X</label>
+          <label class="sr-only" for="urlInput">Tautan postingan X atau Twitter</label>
           <div class="input-wrap" id="inputWrap">
             <input
               type="url"
               id="urlInput"
               name="urlInput"
-              placeholder="Tempel tautan Instagram, Facebook, atau X (Twitter)"
+              placeholder="Tempel tautan x.com atau twitter.com"
               autocomplete="off"
               spellcheck="false"
               inputmode="url"
               aria-describedby="urlHint"
             />
-            <button
-              type="button"
-              id="clearBtn"
-              class="icon-btn"
-              title="Hapus tautan"
-              aria-label="Hapus tautan"
-              hidden
-            >
+            <button type="button" id="clearBtn" class="icon-btn" title="Hapus tautan" aria-label="Hapus tautan" hidden>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
               </svg>
             </button>
-            <button
-              type="button"
-              id="pasteBtn"
-              class="paste-btn"
-              aria-label="Tempel tautan dari clipboard"
-            >
+            <button type="button" id="pasteBtn" class="paste-btn" aria-label="Tempel tautan dari clipboard">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" />
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -115,7 +105,7 @@
         </form>
 
         <p class="hint" id="urlHint" data-state="idle">
-          Mendukung <code>instagram.com</code>, <code>facebook.com</code>, <code>fb.watch</code>, <code>x.com</code>, dan <code>twitter.com</code>.
+          Mendukung tautan publik <code>x.com</code> dan <code>twitter.com</code>.
         </p>
 
         <p class="server-status" id="serverStatus" hidden></p>
@@ -125,22 +115,22 @@
     <div class="page">
       <div class="result" id="result" aria-live="polite"></div>
 
-      <section class="highlights" aria-label="Platform yang didukung">
+      <section class="highlights" aria-label="Fitur X Downloader">
         <div class="highlight-item">
-          <h2>Instagram</h2>
-          <p>Unduh video Reels dan postingan publik langsung dari tautan.</p>
+          <h2>X &amp; Twitter</h2>
+          <p>Otomatis mengenali tautan dari <code>x.com</code> maupun <code>twitter.com</code>.</p>
         </div>
         <div class="highlight-item">
-          <h2>Facebook</h2>
-          <p>Mendukung tautan video <code>facebook.com</code> dan tautan pendek <code>fb.watch</code>.</p>
+          <h2>Pilih Kualitas</h2>
+          <p>Pilih resolusi video yang tersedia langsung dari postingan publik.</p>
         </div>
         <div class="highlight-item">
-          <h2>X (Twitter)</h2>
-          <p>Ambil video dan pilihan kualitas yang tersedia dari postingan publik.</p>
+          <h2>Tanpa Aplikasi</h2>
+          <p>Bisa langsung digunakan dari browser di desktop maupun HP.</p>
         </div>
       </section>
 
-      <section class="history-section" id="historySection" aria-label="Riwayat IG, FB & X" hidden>
+      <section class="history-section" id="historySection" aria-label="Riwayat X" hidden>
         <div class="history-header">
           <div>
             <h2>Riwayat lokal</h2>
@@ -151,19 +141,19 @@
         <ul class="history-list" id="historyList"></ul>
       </section>
 
-      <section class="info-band" aria-label="Panduan unduh sosmed">
+      <section class="info-band" aria-label="Panduan X Downloader">
         <div class="info-primary">
           <h2>Cara pakai</h2>
           <ol class="steps">
-            <li>Salin tautan postingan publik dari Instagram, Facebook, atau X.</li>
+            <li>Salin tautan postingan video publik dari X (Twitter).</li>
             <li>Tempel di kolom tautan di atas, lalu tekan Download.</li>
-            <li>Pilih format atau kualitas yang tersedia, lalu simpan file.</li>
+            <li>Pilih kualitas atau format yang tersedia, lalu simpan file.</li>
           </ol>
         </div>
         <div class="info-side">
           <h2>Catatan layanan</h2>
           <p>
-            Hanya konten publik yang dapat diambil. Tautan unduhan bersifat sementara,
+            Hanya postingan publik yang dapat diambil. Tautan unduhan bersifat sementara,
             jadi segera simpan setelah hasil muncul.
           </p>
           <span class="meta-label">Tanpa akun</span>
@@ -175,7 +165,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <span>Lisensi MIT · VetzDev</span>
-      <span>IG / FB / X · SnapMedia Downloader v1.0</span>
+      <span>X Downloader · SnapMedia Downloader v1.0</span>
     </div>
   </footer>
 
