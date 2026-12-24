@@ -1473,6 +1473,42 @@ code {
   margin-top: auto;
 }
 
+.author-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.author-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-md);
+  background: var(--surface-dim);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.author-head {
+  flex: 1;
+  min-width: 140px;
+}
+
+.author-head h2 {
+  margin: 0;
+}
+
+.author-handle {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
 /* Lightbox */
 .lightbox {
   position: fixed;
