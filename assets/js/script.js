@@ -12,7 +12,7 @@ function applyTheme(theme) {
     document.documentElement.removeAttribute("data-theme");
   }
   if (themeMeta) {
-    themeMeta.setAttribute("content", isDark ? "#1b1815" : "#f6f1e8");
+    themeMeta.setAttribute("content", isDark ? "#141210" : "#f6f1e8");
   }
   if (themeToggle) {
     themeToggle.setAttribute("aria-pressed", String(isDark));
@@ -58,6 +58,75 @@ if (themeToggle) {
     }
   });
 }
+
+/* Subtle synthesized tactile click sound (Web Audio API, no audio files) */
+let audioCtx = null;
+
+function playClickSound(variant = "normal") {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    if (variant === "primary") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } else if (variant === "theme") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    } else {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.032);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+  } catch {
+    // abaikan jika audio tidak didukung
+  }
+}
+
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target.closest("button, a[href], input[type='checkbox']");
+  if (!target || target.disabled) return;
+  if (target.id === "themeToggle") {
+    playClickSound("theme");
+  } else if (
+    target.classList.contains("primary-btn") ||
+    target.classList.contains("download-btn")
+  ) {
+    playClickSound("primary");
+  } else {
+    playClickSound("normal");
+  }
+});
 
 const menuToggle = document.getElementById("menuToggle");
 const mobileMenu = document.getElementById("mobileMenu");
