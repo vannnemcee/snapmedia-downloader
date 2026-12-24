@@ -281,6 +281,15 @@ async function tryVidKraken(targetUrl, apiKey, format = "720") {
   };
 }
 
+function getVidKrakenKeys() {
+  const keys = [];
+  const k1 = (process.env.VIDKRAKEN_API_KEY || "").trim();
+  const k2 = (process.env.VIDKRAKEN_API_KEY_2 || "").trim();
+  if (k1) keys.push({ slot: 1, key: k1 });
+  if (k2) keys.push({ slot: 2, key: k2 });
+  return keys;
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
     return jsonResponse(204, {});
@@ -292,33 +301,40 @@ exports.handler = async (event) => {
 
   const params = event.queryStringParameters || {};
   const apipediaKey = (process.env.APIPEDIA_API_KEY || "").trim();
-  const vidkrakenKey = (process.env.VIDKRAKEN_API_KEY || "").trim();
+  const vkKeys = getVidKrakenKeys();
 
   if (params.health === "1") {
+    const hasAny = Boolean(apipediaKey || vkKeys.length > 0);
     return jsonResponse(200, {
       ok: true,
-      provider: apipediaKey ? "apipedia" : vidkrakenKey ? "vidkraken" : "none",
-      configured: Boolean(apipediaKey || vidkrakenKey),
+      provider: apipediaKey ? "apipedia" : vkKeys.length > 0 ? "vidkraken" : "none",
+      configured: hasAny,
       apipedia: Boolean(apipediaKey),
-      vidkraken: Boolean(vidkrakenKey),
+      vidkraken: vkKeys.length > 0,
     });
   }
 
   // Continue polling an existing VidKraken job from the browser
   if (params.pollJobId) {
-    if (!vidkrakenKey) {
-      return jsonResponse(503, { error: "VIDKRAKEN_API_KEY belum diatur di Netlify." });
+    if (vkKeys.length === 0) {
+      return jsonResponse(503, { error: "Layanan YouTube belum dikonfigurasi." });
     }
+    const requestedSlot = Number(params.keySlot) || 1;
+    const matched = vkKeys.find((entry) => entry.slot === requestedSlot) || vkKeys[0];
+
     try {
       const sourceUrl = (params.url || "").trim();
-      const poll = await pollVidKrakenJob(params.pollJobId.trim(), vidkrakenKey, sourceUrl);
+      const poll = await pollVidKrakenJob(params.pollJobId.trim(), matched.key, sourceUrl);
       if (!poll.ok) {
         return jsonResponse(poll.status || 502, { error: poll.error });
+      }
+      if (!poll.completed) {
+        poll.data.keySlot = matched.slot;
       }
       return jsonResponse(poll.completed ? 200 : 202, poll.data);
     } catch (err) {
       console.error("VidKraken poll error:", err);
-      return jsonResponse(502, { error: "Gagal mengecek status VidKraken." });
+      return jsonResponse(502, { error: "Gagal mengecek status video YouTube." });
     }
   }
 
@@ -329,13 +345,13 @@ exports.handler = async (event) => {
     });
   }
 
-  if (!apipediaKey && !vidkrakenKey) {
+  if (!apipediaKey && vkKeys.length === 0) {
     return jsonResponse(503, {
-      error: "Belum ada API key yang diatur. Tambahkan APIPEDIA_API_KEY atau VIDKRAKEN_API_KEY di Netlify.",
+      error: "Layanan YouTube belum dikonfigurasi.",
     });
   }
 
-  let apipediaError = "";
+  let hasError = false;
 
   // 1. Primary: APIPedia
   if (apipediaKey) {
@@ -344,34 +360,33 @@ exports.handler = async (event) => {
       if (result.ok) {
         return jsonResponse(200, result.data);
       }
-      apipediaError = result.error;
+      hasError = true;
     } catch (err) {
       console.error("APIPedia error:", err);
-      apipediaError = "Gagal terhubung ke APIPedia.";
+      hasError = true;
     }
   }
 
-  // 2. Fallback: VidKraken
-  if (vidkrakenKey) {
+  // 2. Fallback chain: VIDKRAKEN_API_KEY, then VIDKRAKEN_API_KEY_2
+  for (const entry of vkKeys) {
     try {
-      const vkResult = await tryVidKraken(targetUrl, vidkrakenKey, params.format || "720");
+      const vkResult = await tryVidKraken(targetUrl, entry.key, params.format || "720");
       if (vkResult.ok) {
+        if (!vkResult.completed) {
+          vkResult.data.keySlot = entry.slot;
+        }
         return jsonResponse(vkResult.completed ? 200 : 202, vkResult.data);
       }
-      return jsonResponse(vkResult.status || 502, {
-        error: apipediaError
-          ? "Gagal mengambil video YouTube saat ini. Coba lagi beberapa saat."
-          : vkResult.error,
-      });
+      hasError = true;
     } catch (err) {
-      console.error("VidKraken error:", err);
-      return jsonResponse(502, {
-        error: "Gagal terhubung ke layanan YouTube. Coba lagi beberapa saat.",
-      });
+      console.error(`VidKraken slot ${entry.slot} error:`, err);
+      hasError = true;
     }
   }
 
   return jsonResponse(502, {
-    error: apipediaError || "Gagal mengambil video dari layanan YouTube.",
+    error: hasError
+      ? "Gagal mengambil video YouTube saat ini. Coba lagi beberapa saat."
+      : "Layanan YouTube belum tersedia.",
   });
 };

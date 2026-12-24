@@ -137,6 +137,62 @@ function initDownloaderPage(platform) {
 
   const HISTORY_KEY = `media_downloader_history_${platform}_v1`;
   const MAX_HISTORY = 5;
+  const YT_QUOTA_KEY = "media_downloader_yt_quota_v1";
+  const YT_DAILY_LIMIT = 3;
+
+  function getTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getYouTubeUsageToday() {
+    try {
+      const raw = localStorage.getItem(YT_QUOTA_KEY);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.date === getTodayKey() && Number.isFinite(parsed.count)) {
+        return Math.max(0, Math.floor(parsed.count));
+      }
+    } catch {
+      // abaikan error storage
+    }
+    return 0;
+  }
+
+  function incrementYouTubeUsage() {
+    const nextCount = getYouTubeUsageToday() + 1;
+    try {
+      localStorage.setItem(
+        YT_QUOTA_KEY,
+        JSON.stringify({ date: getTodayKey(), count: nextCount })
+      );
+    } catch {
+      // abaikan error storage
+    }
+    updateQuotaBadge();
+    return nextCount;
+  }
+
+  function getYouTubeRemaining() {
+    return Math.max(0, YT_DAILY_LIMIT - getYouTubeUsageToday());
+  }
+
+  function updateQuotaBadge() {
+    if (!serverStatus || platform !== "youtube") return;
+    if (serverStatus.dataset.ready !== "1") return;
+    const remaining = getYouTubeRemaining();
+    serverStatus.hidden = false;
+    if (remaining > 0) {
+      serverStatus.dataset.state = "ready";
+      serverStatus.textContent = `Layanan YouTube aktif · Sisa hari ini: ${remaining}/${YT_DAILY_LIMIT}`;
+    } else {
+      serverStatus.dataset.state = "warn";
+      serverStatus.textContent = `Batas harian tercapai (0/${YT_DAILY_LIMIT}). Coba lagi besok.`;
+    }
+  }
 
   let lightboxState = {
     images: [],
@@ -911,12 +967,13 @@ function initDownloaderPage(platform) {
     }
   }
 
-  async function pollVidKrakenFromBrowser(jobId, sourceUrl) {
+  async function pollVidKrakenFromBrowser(jobId, sourceUrl, keySlot) {
     showStatus("Sedang memproses video YouTube...", "info");
     for (let attempt = 0; attempt < 25; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
+      const slotParam = keySlot ? `&keySlot=${encodeURIComponent(keySlot)}` : "";
       const res = await fetch(
-        `/.netlify/functions/youtube?pollJobId=${encodeURIComponent(jobId)}&url=${encodeURIComponent(sourceUrl)}`
+        `/.netlify/functions/youtube?pollJobId=${encodeURIComponent(jobId)}&url=${encodeURIComponent(sourceUrl)}${slotParam}`
       );
       const data = await res.json().catch(() => ({}));
       if (res.status === 200 && Array.isArray(data.formats)) {
@@ -930,6 +987,14 @@ function initDownloaderPage(platform) {
   }
 
   async function fetchYouTube(url) {
+    if (getYouTubeRemaining() <= 0) {
+      showStatus(
+        `Batas unduhan YouTube hari ini (${YT_DAILY_LIMIT}/${YT_DAILY_LIMIT}) sudah tercapai. Silakan coba lagi besok.`,
+        "error"
+      );
+      return;
+    }
+
     const netlifyMode = useNetlifyFunction();
     const apiBase = getApiBase();
     const endpoint = netlifyMode
@@ -948,13 +1013,14 @@ function initDownloaderPage(platform) {
       let payload = await res.json().catch(() => ({}));
 
       if (res.status === 202 && payload.jobId) {
-        payload = await pollVidKrakenFromBrowser(payload.jobId, url);
+        payload = await pollVidKrakenFromBrowser(payload.jobId, url, payload.keySlot);
       } else if (!res.ok) {
         showStatus(payload.error || "Gagal mengambil info video YouTube.", "error");
         return;
       }
 
       showYouTubePreview(payload, url, apiBase);
+      incrementYouTubeUsage();
       saveHistory({
         url,
         title: payload.title || url,
@@ -987,17 +1053,16 @@ function initDownloaderPage(platform) {
       serverStatus.hidden = false;
       if (data.provider === "apipedia" || data.provider === "vidkraken") {
         if (data.apipedia || data.vidkraken) {
-          serverStatus.dataset.state = "ready";
-          serverStatus.textContent = "Layanan YouTube aktif.";
+          serverStatus.dataset.ready = "1";
+          updateQuotaBadge();
         } else {
+          serverStatus.dataset.ready = "0";
           serverStatus.dataset.state = "warn";
           serverStatus.textContent = "Layanan YouTube belum dikonfigurasi.";
         }
       } else if (data.ytdlp) {
-        serverStatus.dataset.state = "ready";
-        serverStatus.textContent = data.ffmpeg
-          ? "Server lokal aktif · yt-dlp dan ffmpeg siap."
-          : "Server lokal aktif · yt-dlp siap (pasang ffmpeg untuk 1080p+).";
+        serverStatus.dataset.ready = "1";
+        updateQuotaBadge();
       } else {
         serverStatus.dataset.state = "warn";
         serverStatus.textContent = "Server aktif, tetapi yt-dlp belum terpasang. Jalankan: pip install -U yt-dlp";
