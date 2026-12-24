@@ -33,9 +33,7 @@ Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio),
 | Platform | Sumber API | Environment Variable di Netlify | Catatan |
 |---|---|---|---|
 | **TikTok** | `https://www.tikwm.com/api/` | *(Tidak perlu API key)* | Publik gratis, langsung dari browser (`&hd=1` untuk opsi HD & deteksi slide foto) |
-| **YouTube** | [APIPedia](https://apipedia.id/docs/youtube-downloader) (utama) | `APIPEDIA_API_KEY` | Token diambil di console `apipedia.id` (kuota gratis harian) |
-| **YouTube (cadangan 1)** | [VidKraken](https://vidkraken.com/dashboard) | `VIDKRAKEN_API_KEY` | Dipakai otomatis jika APIPedia gagal atau diblokir |
-| **YouTube (cadangan 2)** | [VidKraken](https://vidkraken.com/dashboard) | `VIDKRAKEN_API_KEY_2` | Dipakai otomatis jika key cadangan 1 habis/error |
+| **YouTube** | [APIPedia](https://apipedia.id/docs/youtube-downloader) & [VidKraken](https://vidkraken.com/dashboard) | `APIPEDIA_API_KEY`, `VIDKRAKEN_API_KEY` | Token diambil di dashboard masing-masing |
 | **Instagram, Facebook & X** | [APIPedia](https://apipedia.id/) | `APIPEDIA_SOCIAL_API_KEY` | Token dengan izin API Instagram Downloader, Facebook Downloader, dan X Downloader |
 
 > **Penting:** Jangan pernah menaruh API key langsung di file HTML atau JavaScript. Simpan semua key di menu **Environment variables** pada dashboard Netlify dan centang **Contains secret values**.
@@ -52,8 +50,7 @@ Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio),
    - `netlify.toml` sudah mengatur `publish = "."`, `functions = "netlify/functions"`, serta redirect otomatis dari URL lama (`/tiktok`, `/youtube`, `/instagram`, `/facebook`, `/x`) ke file `*-downloader.html`.
 3. Masuk ke **Project configuration → Environment variables**, lalu tambahkan variable yang kamu butuhkan:
    - `APIPEDIA_API_KEY`
-   - `VIDKRAKEN_API_KEY` *(opsional, cadangan 1)*
-   - `VIDKRAKEN_API_KEY_2` *(opsional, cadangan 2)*
+   - `VIDKRAKEN_API_KEY`
    - `APIPEDIA_SOCIAL_API_KEY`
 4. Klik **Deploys → Trigger deploy → Deploy site**.
 
