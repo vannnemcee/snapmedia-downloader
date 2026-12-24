@@ -1093,7 +1093,7 @@ function initDownloaderPage(platform) {
       showStatus(
         netlifyMode
           ? (err && err.message) || "Gagal terhubung ke layanan YouTube. Coba muat ulang halaman."
-          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/youtube.html.",
+          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/youtube-downloader.html.",
         "error"
       );
     }

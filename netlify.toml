@@ -11,3 +11,28 @@
   from = "/api/social"
   to = "/.netlify/functions/social"
   status = 200
+
+[[redirects]]
+  from = "/tiktok"
+  to = "/tiktok-downloader.html"
+  status = 301
+
+[[redirects]]
+  from = "/youtube"
+  to = "/youtube-downloader.html"
+  status = 301
+
+[[redirects]]
+  from = "/instagram"
+  to = "/instagram-downloader.html"
+  status = 301
+
+[[redirects]]
+  from = "/facebook"
+  to = "/facebook-downloader.html"
+  status = 301
+
+[[redirects]]
+  from = "/x"
+  to = "/x-downloader.html"
+  status = 301

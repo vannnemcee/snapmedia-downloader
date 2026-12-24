@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f6f1e8" />
-  <title>Facebook Downloader · SnapMedia Downloader</title>
+  <title>Instagram Downloader · SnapMedia Downloader</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Besley:wght@900&family=Instrument+Sans:wght@400;600;700&family=Space+Mono:wght@700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body data-page="facebook">
+<body data-page="instagram">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">
@@ -30,11 +30,11 @@
 
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="index.html" class="nav-link">Beranda</a>
-        <a href="tiktok.html" class="nav-link">TikTok</a>
-        <a href="youtube.html" class="nav-link">YouTube</a>
-        <a href="instagram.html" class="nav-link">Instagram</a>
-        <a href="facebook.html" class="nav-link is-active" aria-current="page">Facebook</a>
-        <a href="x.html" class="nav-link">X</a>
+        <a href="tiktok-downloader.html" class="nav-link">TikTok</a>
+        <a href="youtube-downloader.html" class="nav-link">YouTube</a>
+        <a href="instagram-downloader.html" class="nav-link is-active" aria-current="page">Instagram</a>
+        <a href="facebook-downloader.html" class="nav-link">Facebook</a>
+        <a href="x-downloader.html" class="nav-link">X</a>
       </nav>
 
       <div class="header-actions">
@@ -58,27 +58,27 @@
 
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="index.html" class="mobile-menu-link">Beranda</a>
-      <a href="tiktok.html" class="mobile-menu-link">TikTok Downloader</a>
-      <a href="youtube.html" class="mobile-menu-link">YouTube Downloader</a>
-      <a href="instagram.html" class="mobile-menu-link">Instagram Downloader</a>
-      <a href="facebook.html" class="mobile-menu-link is-active" aria-current="page">Facebook Downloader</a>
-      <a href="x.html" class="mobile-menu-link">X Downloader</a>
+      <a href="tiktok-downloader.html" class="mobile-menu-link">TikTok Downloader</a>
+      <a href="youtube-downloader.html" class="mobile-menu-link">YouTube Downloader</a>
+      <a href="instagram-downloader.html" class="mobile-menu-link is-active" aria-current="page">Instagram Downloader</a>
+      <a href="facebook-downloader.html" class="mobile-menu-link">Facebook Downloader</a>
+      <a href="x-downloader.html" class="mobile-menu-link">X Downloader</a>
     </div>
   </header>
 
   <main>
     <section class="hero-band" aria-labelledby="page-title">
       <div class="hero-inner">
-        <h1 id="page-title">Download Video Facebook</h1>
+        <h1 id="page-title">Download Video Instagram</h1>
 
         <form id="downloadForm" class="downloader-bar" novalidate>
-          <label class="sr-only" for="urlInput">Tautan video Facebook</label>
+          <label class="sr-only" for="urlInput">Tautan postingan Instagram</label>
           <div class="input-wrap" id="inputWrap">
             <input
               type="url"
               id="urlInput"
               name="urlInput"
-              placeholder="Tempel tautan facebook.com atau fb.watch"
+              placeholder="Tempel tautan Reels atau postingan Instagram"
               autocomplete="off"
               spellcheck="false"
               inputmode="url"
@@ -105,7 +105,7 @@
         </form>
 
         <p class="hint" id="urlHint" data-state="idle">
-          Mendukung tautan publik <code>facebook.com</code> dan <code>fb.watch</code>.
+          Mendukung tautan publik <code>instagram.com</code> (Reels dan postingan).
         </p>
 
         <p class="server-status" id="serverStatus" hidden></p>
@@ -115,14 +115,14 @@
     <div class="page">
       <div class="result" id="result" aria-live="polite"></div>
 
-      <section class="highlights" aria-label="Fitur Facebook Downloader">
+      <section class="highlights" aria-label="Fitur Instagram Downloader">
         <div class="highlight-item">
-          <h2>Tautan Pendek</h2>
-          <p>Mendukung URL penuh <code>facebook.com</code> maupun tautan pendek <code>fb.watch</code>.</p>
+          <h2>Reels &amp; Video</h2>
+          <p>Ambil video publik dari Reels maupun postingan feed Instagram.</p>
         </div>
         <div class="highlight-item">
           <h2>Pilih Kualitas</h2>
-          <p>Pilih resolusi MP4 yang tersedia langsung dari hasil pencarian.</p>
+          <p>Pilih format atau resolusi yang tersedia sebelum menyimpan file.</p>
         </div>
         <div class="highlight-item">
           <h2>Tanpa Aplikasi</h2>
@@ -130,7 +130,7 @@
         </div>
       </section>
 
-      <section class="history-section" id="historySection" aria-label="Riwayat Facebook" hidden>
+      <section class="history-section" id="historySection" aria-label="Riwayat Instagram" hidden>
         <div class="history-header">
           <div>
             <h2>Riwayat lokal</h2>
@@ -141,11 +141,11 @@
         <ul class="history-list" id="historyList"></ul>
       </section>
 
-      <section class="info-band" aria-label="Panduan Facebook Downloader">
+      <section class="info-band" aria-label="Panduan Instagram Downloader">
         <div class="info-primary">
           <h2>Cara pakai</h2>
           <ol class="steps">
-            <li>Salin tautan video publik dari Facebook.</li>
+            <li>Salin tautan Reels atau postingan publik dari Instagram.</li>
             <li>Tempel di kolom tautan di atas, lalu tekan Download.</li>
             <li>Pilih kualitas atau format yang tersedia, lalu simpan file.</li>
           </ol>
@@ -153,7 +153,7 @@
         <div class="info-side">
           <h2>Catatan layanan</h2>
           <p>
-            Hanya video publik yang dapat diambil. Tautan unduhan bersifat sementara,
+            Hanya konten publik yang dapat diambil. Tautan unduhan bersifat sementara,
             jadi segera simpan setelah hasil muncul.
           </p>
           <span class="meta-label">Tanpa akun</span>
@@ -165,10 +165,10 @@
   <footer class="footer">
     <div class="footer-inner">
       <span>Lisensi MIT · VetzDev</span>
-      <span>Facebook Downloader · SnapMedia Downloader v1.0</span>
+      <span>Instagram Downloader · SnapMedia Downloader v1.0</span>
     </div>
   </footer>
 
-  <script src="script.js" defer></script>
+  <script src="assets/js/script.js" defer></script>
 </body>
 </html>
