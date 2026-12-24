@@ -1,4 +1,4 @@
-# Media Downloader (TikTok & YouTube)
+# SnapMedia Downloader (TikTok & YouTube)
 
 Aplikasi web downloader untuk **TikTok** (video MP4, slide foto, audio) dan **YouTube** (pilih kualitas video atau audio).
 
