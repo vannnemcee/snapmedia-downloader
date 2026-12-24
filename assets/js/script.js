@@ -1,6 +1,6 @@
 /* ============================================================================
    SnapMedia Downloader - Single Page App (SPA)
-   Routes: #/ (home), #/tiktok, #/youtube, #/instagram, #/facebook, #/x, #/about
+   Routes: /, /tiktok-downloader, /youtube-downloader, /instagram-downloader, /facebook-downloader, /x-downloader, /tentang
    ============================================================================ */
 
 const THEME_KEY = "snapmedia_theme";
@@ -537,7 +537,7 @@ function renderHomeView() {
       <div class="hero-inner">
         <div class="hero-brand">
           <img
-            src="assets/img/logo.svg"
+            src="/assets/img/logo.svg"
             alt="Logo SnapMedia"
             width="56"
             height="56"
@@ -560,8 +560,8 @@ function renderHomeView() {
           SnapMedia adalah alat unduh <strong>gratis</strong> langsung di browser. Video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X tanpa aplikasi tambahan.
         </p>
         <div class="hero-cta-row">
-          <a href="#/tiktok" class="primary-btn" data-route="tiktok">Buka TikTok Downloader</a>
-          <a href="#/youtube" class="ghost-btn hero-ghost-btn" data-route="youtube">Buka YouTube Downloader</a>
+          <a href="/tiktok-downloader" class="primary-btn" data-route="tiktok">Buka TikTok Downloader</a>
+          <a href="/youtube-downloader" class="ghost-btn hero-ghost-btn" data-route="youtube">Buka YouTube Downloader</a>
         </div>
       </div>
     </section>
@@ -581,7 +581,7 @@ function renderHomeView() {
           <p class="platform-desc">
             Unduh video MP4 (tersedia opsi HD), pilih foto slide satu per satu, atau simpan audionya.
           </p>
-          <a href="#/tiktok" class="primary-btn platform-btn" data-route="tiktok">Buka TikTok Downloader</a>
+          <a href="/tiktok-downloader" class="primary-btn platform-btn" data-route="tiktok">Buka TikTok Downloader</a>
         </article>
 
         <article class="platform-card">
@@ -592,7 +592,7 @@ function renderHomeView() {
           <p class="platform-desc">
             Pilih resolusi video MP4 atau format audio dari tautan <code>youtube.com</code> dan <code>youtu.be</code>.
           </p>
-          <a href="#/youtube" class="secondary-btn platform-btn" data-route="youtube">Buka YouTube Downloader</a>
+          <a href="/youtube-downloader" class="secondary-btn platform-btn" data-route="youtube">Buka YouTube Downloader</a>
         </article>
 
         <article class="platform-card">
@@ -603,7 +603,7 @@ function renderHomeView() {
           <p class="platform-desc">
             Simpan video Reels dan postingan publik dari tautan <code>instagram.com</code>.
           </p>
-          <a href="#/instagram" class="secondary-btn platform-btn" data-route="instagram">Buka Instagram Downloader</a>
+          <a href="/instagram-downloader" class="secondary-btn platform-btn" data-route="instagram">Buka Instagram Downloader</a>
         </article>
 
         <article class="platform-card">
@@ -614,7 +614,7 @@ function renderHomeView() {
           <p class="platform-desc">
             Unduh video publik dari <code>facebook.com</code> maupun tautan pendek <code>fb.watch</code>.
           </p>
-          <a href="#/facebook" class="secondary-btn platform-btn" data-route="facebook">Buka Facebook Downloader</a>
+          <a href="/facebook-downloader" class="secondary-btn platform-btn" data-route="facebook">Buka Facebook Downloader</a>
         </article>
 
         <article class="platform-card">
@@ -625,7 +625,7 @@ function renderHomeView() {
           <p class="platform-desc">
             Ambil video publik dari tautan <code>x.com</code> atau <code>twitter.com</code>.
           </p>
-          <a href="#/x" class="secondary-btn platform-btn" data-route="x">Buka X Downloader</a>
+          <a href="/x-downloader" class="secondary-btn platform-btn" data-route="x">Buka X Downloader</a>
         </article>
       </section>
 
@@ -701,7 +701,7 @@ function renderAboutView() {
             <li><strong>YouTube:</strong> pilih kualitas MP4 atau audio dengan batas 3 unduhan per hari.</li>
             <li><strong>Instagram, Facebook &amp; X:</strong> unduh video publik langsung dari tautan postingan.</li>
           </ul>
-          <a href="#/" class="secondary-btn platform-btn" data-route="home">Kembali ke Beranda</a>
+          <a href="/" class="secondary-btn platform-btn" data-route="home">Kembali ke Beranda</a>
         </article>
       </section>
 
@@ -1712,7 +1712,7 @@ function initDownloaderPage(platform) {
       showStatus(
         netlifyMode
           ? (err && err.message) || "Gagal terhubung ke layanan YouTube. Coba muat ulang halaman."
-          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/#/youtube.",
+          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/youtube-downloader.",
         "error"
       );
     }
@@ -1895,21 +1895,55 @@ function initDownloaderPage(platform) {
   checkSocialServer();
 }
 
-/* SPA Router */
+/* SPA Router (History API clean URLs) */
 const appRoot = document.getElementById("app");
 const navLinks = document.querySelectorAll("[data-route]");
 
-function parseRoute() {
-  const hash = (window.location.hash || "#/").replace(/^#\/?/, "").trim().toLowerCase();
-  const clean = hash.split("?")[0].replace(/\/+$/, "");
+const ROUTE_PATHS = {
+  home: "/",
+  tiktok: "/tiktok-downloader",
+  youtube: "/youtube-downloader",
+  instagram: "/instagram-downloader",
+  facebook: "/facebook-downloader",
+  x: "/x-downloader",
+  about: "/tentang",
+};
+
+function routeFromSegment(segment) {
+  const clean = String(segment || "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
   if (!clean || clean === "home" || clean === "index.html") return "home";
-  if (clean === "tiktok" || clean === "tiktok-downloader") return "tiktok";
-  if (clean === "youtube" || clean === "youtube-downloader") return "youtube";
-  if (clean === "instagram" || clean === "instagram-downloader") return "instagram";
-  if (clean === "facebook" || clean === "facebook-downloader") return "facebook";
-  if (clean === "x" || clean === "twitter" || clean === "x-downloader") return "x";
-  if (clean === "about" || clean === "tentang") return "about";
+  if (clean === "tiktok" || clean === "tiktok-downloader" || clean === "tiktok-downloader.html") return "tiktok";
+  if (clean === "youtube" || clean === "youtube-downloader" || clean === "youtube-downloader.html") return "youtube";
+  if (clean === "instagram" || clean === "instagram-downloader" || clean === "instagram-downloader.html") return "instagram";
+  if (clean === "facebook" || clean === "facebook-downloader" || clean === "facebook-downloader.html") return "facebook";
+  if (clean === "x" || clean === "twitter" || clean === "x-downloader" || clean === "x-downloader.html") return "x";
+  if (clean === "about" || clean === "tentang" || clean === "about.html") return "about";
   return "home";
+}
+
+function parseRoute() {
+  if (window.location.hash && window.location.hash.startsWith("#/")) {
+    const hashRoute = routeFromSegment(window.location.hash.slice(2).split("?")[0]);
+    const targetPath = ROUTE_PATHS[hashRoute] || "/";
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", targetPath);
+    }
+    return hashRoute;
+  }
+  return routeFromSegment(window.location.pathname);
+}
+
+function navigateTo(route, replace = false) {
+  const targetPath = ROUTE_PATHS[route] || "/";
+  const currentPath = window.location.pathname;
+  if (window.history && window.history.pushState) {
+    if (replace) {
+      window.history.replaceState(null, "", targetPath);
+    } else if (currentPath !== targetPath || window.location.hash) {
+      window.history.pushState(null, "", targetPath);
+    }
+  }
+  renderRoute();
 }
 
 function renderRoute() {
@@ -1944,5 +1978,16 @@ function renderRoute() {
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
-window.addEventListener("hashchange", renderRoute);
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest("a[data-route]");
+  if (!link) return;
+  const route = link.dataset.route;
+  if (!route || !ROUTE_PATHS[route]) return;
+  event.preventDefault();
+  navigateTo(route);
+});
+
+window.addEventListener("popstate", renderRoute);
 renderRoute();

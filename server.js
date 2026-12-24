@@ -343,6 +343,13 @@ function serveStatic(reqUrl, res) {
 
   fs.stat(resolved, (err, stats) => {
     if (err || !stats.isFile()) {
+      // SPA fallback for clean routes like /tiktok-downloader
+      if (!path.extname(pathname)) {
+        const indexPath = path.join(ROOT_DIR, "index.html");
+        res.writeHead(200, { "Content-Type": MIME_TYPES[".html"] || "text/html; charset=utf-8" });
+        fs.createReadStream(indexPath).pipe(res);
+        return;
+      }
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Not found");
       return;
