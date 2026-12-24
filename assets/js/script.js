@@ -452,6 +452,16 @@ function renderHomeView() {
   return `
     <section class="hero-band hero-landing" aria-labelledby="page-title">
       <div class="hero-inner">
+        <div class="hero-brand">
+          <img
+            src="assets/img/logo.svg"
+            alt="Logo SnapMedia"
+            width="56"
+            height="56"
+            class="hero-logo"
+          />
+          <span class="hero-brand-name">SnapMedia</span>
+        </div>
         <h1 id="page-title">Pilih platform. Simpan file.</h1>
         <p class="hero-lead">
           Unduh video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X langsung dari browser.
