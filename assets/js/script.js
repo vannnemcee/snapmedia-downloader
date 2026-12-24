@@ -128,22 +128,105 @@ document.addEventListener("pointerdown", (event) => {
   }
 });
 
-/* Mobile menu */
+/* Mobile drawer menu (slides in from right to left) */
 const menuToggle = document.getElementById("menuToggle");
+const menuClose = document.getElementById("menuClose");
 const mobileMenu = document.getElementById("mobileMenu");
+const mobileDrawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+let mobileMenuCloseTimer = null;
 
 function setMobileMenuOpen(isOpen) {
   if (!mobileMenu || !menuToggle) return;
-  mobileMenu.hidden = !isOpen;
+  if (mobileMenuCloseTimer) {
+    clearTimeout(mobileMenuCloseTimer);
+    mobileMenuCloseTimer = null;
+  }
+
   menuToggle.setAttribute("aria-expanded", String(isOpen));
   menuToggle.setAttribute("aria-label", isOpen ? "Tutup menu" : "Buka menu");
+  document.body.classList.toggle("is-drawer-open", isOpen);
+
+  if (isOpen) {
+    mobileMenu.hidden = false;
+    requestAnimationFrame(() => {
+      mobileMenu.classList.add("is-open");
+    });
+    if (menuClose) menuClose.focus({ preventScroll: true });
+    return;
+  }
+
+  mobileMenu.classList.remove("is-open");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced || mobileMenu.hidden) {
+    mobileMenu.hidden = true;
+    return;
+  }
+  mobileMenuCloseTimer = setTimeout(() => {
+    mobileMenu.hidden = true;
+    mobileMenuCloseTimer = null;
+  }, 260);
 }
 
 if (menuToggle) {
   menuToggle.addEventListener("click", () => {
-    const isOpen = mobileMenu ? mobileMenu.hidden : false;
-    setMobileMenuOpen(isOpen);
+    const isCurrentlyOpen = mobileMenu ? !mobileMenu.hidden && mobileMenu.classList.contains("is-open") : false;
+    setMobileMenuOpen(!isCurrentlyOpen);
   });
+}
+
+if (menuClose) {
+  menuClose.addEventListener("click", () => {
+    setMobileMenuOpen(false);
+    if (menuToggle) menuToggle.focus();
+  });
+}
+
+if (mobileDrawerBackdrop) {
+  mobileDrawerBackdrop.addEventListener("click", () => {
+    setMobileMenuOpen(false);
+  });
+}
+
+/* Interactive mouse spotlight on hero grid */
+const canHoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let activeHeroBand = null;
+
+function clearHeroSpotlight() {
+  if (!activeHeroBand) return;
+  activeHeroBand.classList.remove("is-pointer-active");
+  activeHeroBand = null;
+}
+
+if (canHoverPointer.matches && !prefersReducedMotion.matches) {
+  let heroRaf = null;
+  let lastHeroEvent = null;
+
+  document.addEventListener("pointermove", (event) => {
+    const hero = event.target.closest(".hero-band");
+    if (!hero) {
+      clearHeroSpotlight();
+      return;
+    }
+    if (activeHeroBand && activeHeroBand !== hero) {
+      activeHeroBand.classList.remove("is-pointer-active");
+    }
+    activeHeroBand = hero;
+    lastHeroEvent = event;
+    if (heroRaf) return;
+    heroRaf = requestAnimationFrame(() => {
+      heroRaf = null;
+      if (!activeHeroBand || !lastHeroEvent) return;
+      const rect = activeHeroBand.getBoundingClientRect();
+      const x = lastHeroEvent.clientX - rect.left;
+      const y = lastHeroEvent.clientY - rect.top;
+      activeHeroBand.style.setProperty("--mx", `${x.toFixed(1)}px`);
+      activeHeroBand.style.setProperty("--my", `${y.toFixed(1)}px`);
+      activeHeroBand.classList.add("is-pointer-active");
+    });
+  }, { passive: true });
+
+  document.addEventListener("pointerleave", clearHeroSpotlight);
 }
 
 /* Lightbox (shared across route changes) */
@@ -289,7 +372,7 @@ function pulseClass(element, className) {
 
 function initScrollReveals() {
   const targets = document.querySelectorAll(
-    ".platform-card, .highlight-item, .info-band"
+    ".downloader-bar, .platform-card, .highlight-item, .info-band"
   );
   if (targets.length === 0) return;
 
@@ -460,13 +543,13 @@ function renderHomeView() {
             height="56"
             class="hero-logo"
           />
-          <span class="hero-brand-name">SnapMedia</span>
+          <span class="hero-kicker">SnapMedia</span>
         </div>
         <h1 id="page-title">
-          Tempel linknya.<br />
-          Langsung
+          Pilih platform.<br />
+          Download
           <span class="hl-underline">
-            tersimpan.
+            video.
             <svg viewBox="0 0 220 18" fill="none" aria-hidden="true" class="hl-stroke">
               <path d="M4 9.5C58 4.2 146 3.5 216 7.5" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
               <path d="M12 14.5C72 10.2 152 9.8 206 12.8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
@@ -1280,8 +1363,39 @@ function initDownloaderPage(platform) {
     note.textContent =
       "Jika browser membuka foto di tab baru, klik kanan (atau tekan lama di HP) lalu simpan gambar.";
 
-    wrap.append(header, selBar, grid, actions, note);
+    wrap.append(header, selBar, grid, actions, note, createResultSupportNote());
     container.append(wrap);
+  }
+
+  function createResultSupportNote() {
+    const bar = document.createElement("div");
+    bar.className = "result-support-note";
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "15");
+    svg.setAttribute("height", "15");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML =
+      '<path d="M17 8h1a4 4 0 1 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><line x1="6" x2="6" y1="2" y2="4" /><line x1="10" x2="10" y1="2" y2="4" /><line x1="14" x2="14" y1="2" y2="4" />';
+
+    const text = document.createElement("span");
+    text.textContent = "Merasa terbantu? Monggo support-nya, Kak.";
+
+    const link = document.createElement("a");
+    link.href = "https://trakteer.id/VetzMC";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "result-support-link";
+    link.textContent = "Dukung di Trakteer \u2192";
+
+    bar.append(svg, text, link);
+    return bar;
   }
 
   function showTikTokVideo(data) {
@@ -1363,7 +1477,7 @@ function initDownloaderPage(platform) {
     resetBtn.addEventListener("click", resetToIdle);
 
     actions.append(downloadLink, resetBtn);
-    details.append(actions);
+    details.append(actions, createResultSupportNote());
 
     card.append(mediaWrap, details);
     resultBox.append(card);
@@ -1469,7 +1583,7 @@ function initDownloaderPage(platform) {
     resetBtn.addEventListener("click", resetToIdle);
 
     actions.append(downloadLink, resetBtn);
-    details.append(actions);
+    details.append(actions, createResultSupportNote());
 
     card.append(thumbWrap, details);
     resultBox.append(card);

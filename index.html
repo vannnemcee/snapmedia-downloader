@@ -63,17 +63,49 @@
         </button>
       </div>
     </div>
-
-    <div class="mobile-menu" id="mobileMenu" hidden>
-      <a href="#/" class="mobile-menu-link" data-route="home">Beranda</a>
-      <a href="#/tiktok" class="mobile-menu-link" data-route="tiktok">TikTok Downloader</a>
-      <a href="#/youtube" class="mobile-menu-link" data-route="youtube">YouTube Downloader</a>
-      <a href="#/instagram" class="mobile-menu-link" data-route="instagram">Instagram Downloader</a>
-      <a href="#/facebook" class="mobile-menu-link" data-route="facebook">Facebook Downloader</a>
-      <a href="#/x" class="mobile-menu-link" data-route="x">X Downloader</a>
-      <a href="#/about" class="mobile-menu-link" data-route="about">Tentang</a>
-    </div>
   </header>
+
+  <div class="mobile-drawer" id="mobileMenu" hidden>
+    <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
+    <aside class="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+      <div class="mobile-drawer-head">
+        <a href="#/" class="mobile-drawer-brand" data-route="home">
+          <img src="assets/img/logo.svg" alt="Logo SnapMedia" width="32" height="32" class="mobile-drawer-logo" />
+          <span>SnapMedia</span>
+        </a>
+        <button
+          type="button"
+          id="menuClose"
+          class="mobile-drawer-close"
+          aria-label="Tutup menu"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12" />
+            <path d="M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="mobile-drawer-label">Navigasi</p>
+      <nav class="mobile-drawer-nav" aria-label="Menu mobile">
+        <a href="#/" class="mobile-menu-link" data-route="home"><span>Beranda</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/tiktok" class="mobile-menu-link" data-route="tiktok"><span>TikTok Downloader</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/youtube" class="mobile-menu-link" data-route="youtube"><span>YouTube Downloader</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/instagram" class="mobile-menu-link" data-route="instagram"><span>Instagram Downloader</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/facebook" class="mobile-menu-link" data-route="facebook"><span>Facebook Downloader</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/x" class="mobile-menu-link" data-route="x"><span>X Downloader</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="#/about" class="mobile-menu-link" data-route="about"><span>Tentang</span><span class="mobile-link-arrow" aria-hidden="true">&rarr;</span></a>
+      </nav>
+
+      <div class="mobile-drawer-foot">
+        <a href="https://trakteer.id/VetzMC" target="_blank" rel="noopener noreferrer" class="mobile-drawer-support">
+          <span>Support di Trakteer</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
+        <span class="version-chip">v1.0</span>
+      </div>
+    </aside>
+  </div>
 
   <main id="app"></main>
 
