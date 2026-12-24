@@ -1,26 +1,22 @@
 # SnapMedia Downloader
 
-Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio), **YouTube** (pilih kualitas MP4/audio dengan batas harian 3 unduhan per browser), **Instagram**, **Facebook**, dan **X (Twitter)**.
+Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, slide foto, audio), **YouTube** (pilih kualitas MP4/audio dengan batas harian 3 unduhan per browser), **Instagram**, **Facebook**, dan **X (Twitter)**.
 
 ## Struktur Folder
 
 ```text
 .
-├── index.html                  # Landing page utama
-├── about.html                  # Halaman tentang pembuat & proyek
-├── tiktok-downloader.html      # Halaman TikTok Downloader
-├── youtube-downloader.html     # Halaman YouTube Downloader
-├── instagram-downloader.html   # Halaman Instagram Downloader
-├── facebook-downloader.html    # Halaman Facebook Downloader
-├── x-downloader.html           # Halaman X (Twitter) Downloader
+├── index.html                  # Halaman utama (SPA - semua menu dirender lewat JS)
 ├── assets/
 │   ├── css/
-│   │   └── style.css           # Stylesheet utama
+│   │   └── style.css           # Stylesheet utama (termasuk mode terang & gelap)
+│   ├── img/
+│   │   └── logo.svg            # Logo & favicon SnapMedia
 │   └── js/
-│       └── script.js           # Logika frontend semua halaman
+│       └── script.js           # Router SPA, suara klik, dan logika semua downloader
 ├── netlify/
 │   └── functions/
-│       ├── youtube.js          # Serverless function YouTube (fallback otomatis)
+│       ├── youtube.js          # Serverless function YouTube
 │       └── social.js           # Serverless function Instagram, Facebook & X
 ├── server.js                   # Server Node.js lokal (tanpa dependency npm)
 ├── netlify.toml                # Konfigurasi deploy & redirect Netlify
@@ -28,6 +24,19 @@ Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio),
 ├── DESIGN.md                   # Referensi sistem desain
 └── LICENSE                     # Lisensi MIT
 ```
+
+## Routing (Single Page App)
+
+Semua halaman dikelola dari satu file `index.html` melalui hash route di `assets/js/script.js`:
+- `#/` — Beranda
+- `#/tiktok` — TikTok Downloader
+- `#/youtube` — YouTube Downloader
+- `#/instagram` — Instagram Downloader
+- `#/facebook` — Facebook Downloader
+- `#/x` — X (Twitter) Downloader
+- `#/about` — Tentang SnapMedia & pembuat (`VetzDev`)
+
+URL lama (`/tiktok`, `/youtube`, `/instagram`, `/facebook`, `/x`, `/tentang`) otomatis di-redirect lewat `netlify.toml`.
 
 ## API & Environment Variables
 
@@ -39,56 +48,14 @@ Aplikasi web downloader untuk **TikTok** (video HD, standar, slide foto, audio),
 
 > **Penting:** Jangan pernah menaruh API key langsung di file HTML atau JavaScript. Simpan semua key di menu **Environment variables** pada dashboard Netlify dan centang **Contains secret values**.
 
-### Catatan Kuota & Keterbatasan
-- Halaman YouTube menerapkan batas maksimal **3 unduhan per hari per browser** (disimpan di `localStorage` dan reset otomatis setiap ganti hari) agar kuota API tetap awet.
-- Endpoint Instagram di APIPedia berbasis `yt-dlp`, jadi fokus utamanya adalah video/Reels (postingan foto tunggal atau carousel tanpa video bisa ditolak).
-- Semua layanan hanya mendukung konten **publik**.
+## Menjalankan Mode Lokal
 
-## Deploy Online di Netlify
-
-1. Fork atau clone repository ini ke akun GitHub kamu.
-2. Hubungkan repository ke [Netlify](https://www.netlify.com/).
-   - `netlify.toml` sudah mengatur `publish = "."`, `functions = "netlify/functions"`, serta redirect otomatis dari URL lama (`/tiktok`, `/youtube`, `/instagram`, `/facebook`, `/x`) ke file `*-downloader.html`.
-3. Masuk ke **Project configuration → Environment variables**, lalu tambahkan variable yang kamu butuhkan:
-   - `APIPEDIA_API_KEY`
-   - `VIDKRAKEN_API_KEY`
-   - `APIPEDIA_SOCIAL_API_KEY`
-4. Klik **Deploys → Trigger deploy → Deploy site**.
-
-## Menjalankan Mode Lokal (Tanpa API Key untuk YouTube)
-
-Jika ingin menjalankan proyek sendiri di komputer lokal (khususnya **YouTube** tanpa batas kuota API pihak ketiga), gunakan `server.js` + `yt-dlp`:
-
-### Persiapan
-- **Node.js** 18+ (disarankan 22+)
-- **Python 3** dan **`yt-dlp`**:
-  ```powershell
-  pip install -U yt-dlp
-  ```
-- **`ffmpeg`** *(opsional, untuk menggabungkan video 1080p+ dengan audio)*:
-  ```powershell
-  winget install Gyan.FFmpeg
-  ```
-
-### Jalankan server
 ```powershell
+pip install -U yt-dlp
 node server.js
 ```
 
-Lalu buka di browser:
-- Landing page: `http://127.0.0.1:3000`
-- TikTok: `http://127.0.0.1:3000/tiktok-downloader.html`
-- YouTube: `http://127.0.0.1:3000/youtube-downloader.html`
-
-> Saat berjalan lokal di `http://127.0.0.1:3000`, `assets/js/script.js` otomatis menggunakan `/api/youtube/*` dari `server.js`. Sementara di Netlify (HTTPS), halaman otomatis memakai `/.netlify/functions/youtube` dan `/.netlify/functions/social`.
-
-## Deploy Backend Docker (Alternatif YouTube Online)
-
-File `Dockerfile` juga tersedia jika suatu saat kamu ingin menjalankan `server.js` + `yt-dlp` + `ffmpeg` secara online di **Render**, **Railway**, atau **Fly.io**:
-
-1. Deploy repository ini sebagai **Web Service** dengan runtime **Docker**.
-2. Pastikan `https://<domain-backend>/api/health` mengembalikan `{"ok":true,"ytdlp":true,"ffmpeg":true}`.
-3. Isi konstanta `YOUTUBE_API_BASE` di `assets/js/script.js` dengan URL backend tersebut, lalu push ke GitHub.
+Lalu buka `http://127.0.0.1:3000`.
 
 ## Lisensi
 

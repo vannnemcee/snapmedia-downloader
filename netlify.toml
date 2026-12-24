@@ -14,30 +14,60 @@
 
 [[redirects]]
   from = "/tiktok"
-  to = "/tiktok-downloader.html"
+  to = "/#/tiktok"
+  status = 301
+
+[[redirects]]
+  from = "/tiktok-downloader.html"
+  to = "/#/tiktok"
   status = 301
 
 [[redirects]]
   from = "/youtube"
-  to = "/youtube-downloader.html"
+  to = "/#/youtube"
+  status = 301
+
+[[redirects]]
+  from = "/youtube-downloader.html"
+  to = "/#/youtube"
   status = 301
 
 [[redirects]]
   from = "/instagram"
-  to = "/instagram-downloader.html"
+  to = "/#/instagram"
+  status = 301
+
+[[redirects]]
+  from = "/instagram-downloader.html"
+  to = "/#/instagram"
   status = 301
 
 [[redirects]]
   from = "/facebook"
-  to = "/facebook-downloader.html"
+  to = "/#/facebook"
+  status = 301
+
+[[redirects]]
+  from = "/facebook-downloader.html"
+  to = "/#/facebook"
   status = 301
 
 [[redirects]]
   from = "/x"
-  to = "/x-downloader.html"
+  to = "/#/x"
+  status = 301
+
+[[redirects]]
+  from = "/x-downloader.html"
+  to = "/#/x"
   status = 301
 
 [[redirects]]
   from = "/tentang"
-  to = "/about.html"
+  to = "/#/about"
+  status = 301
+
+[[redirects]]
+  from = "/about.html"
+  to = "/#/about"
   status = 301

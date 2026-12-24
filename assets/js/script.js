@@ -1,4 +1,7 @@
-const pageMode = document.body.dataset.page || "home";
+/* ============================================================================
+   SnapMedia Downloader - Single Page App (SPA)
+   Routes: #/ (home), #/tiktok, #/youtube, #/instagram, #/facebook, #/x, #/about
+   ============================================================================ */
 
 const THEME_KEY = "snapmedia_theme";
 const themeToggle = document.getElementById("themeToggle");
@@ -20,10 +23,7 @@ function applyTheme(theme) {
       "aria-label",
       isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
     );
-    themeToggle.setAttribute(
-      "title",
-      isDark ? "Mode terang" : "Mode gelap"
-    );
+    themeToggle.setAttribute("title", isDark ? "Mode terang" : "Mode gelap");
   }
 }
 
@@ -128,9 +128,9 @@ document.addEventListener("pointerdown", (event) => {
   }
 });
 
+/* Mobile menu */
 const menuToggle = document.getElementById("menuToggle");
 const mobileMenu = document.getElementById("mobileMenu");
-const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
 
 function setMobileMenuOpen(isOpen) {
   if (!mobileMenu || !menuToggle) return;
@@ -146,10 +146,135 @@ if (menuToggle) {
   });
 }
 
-mobileMenuLinks.forEach((link) => {
-  link.addEventListener("click", () => setMobileMenuOpen(false));
+/* Lightbox (shared across route changes) */
+const lightbox = document.getElementById("lightbox");
+const lightboxBackdrop = document.getElementById("lightboxBackdrop");
+const lightboxClose = document.getElementById("lightboxClose");
+const lightboxCounter = document.getElementById("lightboxCounter");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCaption = document.getElementById("lightboxCaption");
+const lightboxPrev = document.getElementById("lightboxPrev");
+const lightboxNext = document.getElementById("lightboxNext");
+const lightboxDownload = document.getElementById("lightboxDownload");
+
+let lightboxState = {
+  images: [],
+  index: 0,
+  baseId: "tiktok",
+  lastFocus: null,
+};
+
+function updateLightboxView() {
+  if (!lightbox) return;
+  const total = lightboxState.images.length;
+  const current = lightboxState.index;
+  lightboxCounter.textContent = `Foto ${current + 1} dari ${total}`;
+  lightboxImg.src = lightboxState.images[current];
+  lightboxImg.alt = `Pratinjau foto ${current + 1} dari ${total}`;
+  lightboxPrev.disabled = current <= 0;
+  lightboxNext.disabled = current >= total - 1;
+  lightboxCaption.textContent = "Gunakan tombol panah kiri/kanan atau Esc untuk menutup.";
+  lightboxDownload.disabled = false;
+  lightboxDownload.textContent = "Unduh foto ini";
+}
+
+function openLightbox(images, index, baseId = "tiktok") {
+  if (!lightbox) return;
+  lightboxState = {
+    images,
+    index,
+    baseId,
+    lastFocus: document.activeElement,
+  };
+  updateLightboxView();
+  lightbox.hidden = false;
+  document.body.classList.add("no-scroll");
+  lightboxClose.focus();
+}
+
+function closeLightbox() {
+  if (!lightbox || lightbox.hidden) return;
+  lightbox.hidden = true;
+  document.body.classList.remove("no-scroll");
+  if (lightboxState.lastFocus && typeof lightboxState.lastFocus.focus === "function") {
+    lightboxState.lastFocus.focus();
+  }
+}
+
+function stepLightbox(delta) {
+  const next = lightboxState.index + delta;
+  if (next < 0 || next >= lightboxState.images.length) return;
+  lightboxState.index = next;
+  updateLightboxView();
+}
+
+function getImageExtension(url) {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    if (path.endsWith(".png")) return "png";
+    if (path.endsWith(".webp")) return "webp";
+    if (path.endsWith(".jpeg")) return "jpeg";
+  } catch {
+    // fallback ke jpg
+  }
+  return "jpg";
+}
+
+async function triggerFileDownload(fileUrl, filename, buttonEl) {
+  const originalText = buttonEl.textContent;
+  buttonEl.disabled = true;
+  buttonEl.textContent = "Menyimpan...";
+
+  try {
+    const res = await fetch(fileUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+  } catch {
+    window.open(fileUrl, "_blank", "noopener,noreferrer");
+  } finally {
+    buttonEl.disabled = false;
+    buttonEl.textContent = originalText;
+  }
+}
+
+if (lightbox) {
+  lightboxBackdrop.addEventListener("click", closeLightbox);
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxPrev.addEventListener("click", () => stepLightbox(-1));
+  lightboxNext.addEventListener("click", () => stepLightbox(1));
+  lightboxDownload.addEventListener("click", () => {
+    const imgUrl = lightboxState.images[lightboxState.index];
+    if (!imgUrl) return;
+    const ext = getImageExtension(imgUrl);
+    triggerFileDownload(
+      imgUrl,
+      `${lightboxState.baseId}-${lightboxState.index + 1}.${ext}`,
+      lightboxDownload
+    );
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mobileMenu && !mobileMenu.hidden) {
+    setMobileMenuOpen(false);
+    if (menuToggle) menuToggle.focus();
+    return;
+  }
+  if (!lightbox || lightbox.hidden) return;
+  if (event.key === "Escape") closeLightbox();
+  if (event.key === "ArrowLeft") stepLightbox(-1);
+  if (event.key === "ArrowRight") stepLightbox(1);
 });
 
+/* Animation helpers */
 function pulseClass(element, className) {
   if (!element) return;
   element.classList.remove(className);
@@ -168,11 +293,11 @@ function initScrollReveals() {
   );
   if (targets.length === 0) return;
 
-  const prefersReduced =
+  const reducedMotion =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (prefersReduced || !("IntersectionObserver" in window)) {
+  if (reducedMotion || !("IntersectionObserver" in window)) {
     targets.forEach((el) => el.classList.add("is-visible"));
     return;
   }
@@ -198,12 +323,12 @@ function initScrollReveals() {
 }
 
 function initPaperTilt() {
-  const prefersReduced =
+  const reducedMotion =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer =
     window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-  if (prefersReduced || !finePointer) return;
+  if (reducedMotion || !finePointer) return;
 
   document.querySelectorAll(".platform-card").forEach((card) => {
     card.addEventListener("pointermove", (event) => {
@@ -219,11 +344,7 @@ function initPaperTilt() {
   });
 }
 
-initScrollReveals();
-initPaperTilt();
-
-const SUPPORTED_PAGES = ["tiktok", "youtube", "instagram", "facebook", "x"];
-const SOCIAL_PAGES = ["instagram", "facebook", "x"];
+/* Route metadata & view templates */
 const PLATFORM_LABELS = {
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -232,18 +353,367 @@ const PLATFORM_LABELS = {
   x: "X (Twitter)",
 };
 
-/* Shared downloader logic for all downloader pages */
-if (SUPPORTED_PAGES.includes(pageMode)) {
-  initDownloaderPage(pageMode);
-} else {
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && mobileMenu && !mobileMenu.hidden) {
-      setMobileMenuOpen(false);
-      if (menuToggle) menuToggle.focus();
-    }
-  });
+const SOCIAL_PAGES = ["instagram", "facebook", "x"];
+
+const ROUTE_TITLES = {
+  home: "SnapMedia Downloader",
+  tiktok: "TikTok Downloader · SnapMedia Downloader",
+  youtube: "YouTube Downloader · SnapMedia Downloader",
+  instagram: "Instagram Downloader · SnapMedia Downloader",
+  facebook: "Facebook Downloader · SnapMedia Downloader",
+  x: "X (Twitter) Downloader · SnapMedia Downloader",
+  about: "Tentang · SnapMedia Downloader",
+};
+
+const DOWNLOADER_META = {
+  tiktok: {
+    heading: "Download Video & Foto TikTok",
+    label: "Tautan postingan TikTok",
+    placeholder: "Tempel tautan video atau slide foto TikTok",
+    highlights: [
+      { title: "Video MP4", desc: "Pratinjau langsung di halaman dan tersedia opsi kualitas HD." },
+      { title: "Slide Foto", desc: "Pilih satu per satu foto dari postingan slide atau centang beberapa sekaligus." },
+      { title: "Audio MP3", desc: "Tersedia tautan unduh audio saat postingan slide menyertakan musik." },
+    ],
+    steps: [
+      "Salin tautan video atau slide foto dari tombol Bagikan di TikTok.",
+      "Tempel di kolom tautan di atas, lalu tekan Download.",
+      "Simpan video MP4 (HD/Standar), centang slide foto, atau unduh audionya.",
+    ],
+    note: "Pengambilan konten memakai layanan pihak ketiga <code>tikwm.com</code>. Postingan yang diprivat atau dihapus tidak dapat diunduh.",
+  },
+  youtube: {
+    heading: "Download Video YouTube",
+    label: "Tautan video YouTube",
+    placeholder: "Tempel tautan video YouTube di sini",
+    highlights: [
+      { title: "Pilih Kualitas", desc: "Pilih resolusi MP4 yang tersedia langsung dari metadata video." },
+      { title: "Format Audio", desc: "Opsi unduh audio saja tersedia bila format suara disediakan oleh YouTube." },
+      { title: "Online & Lokal", desc: "Siap dipakai langsung secara online atau lewat <code>node server.js</code> di lokal." },
+    ],
+    steps: [
+      "Salin tautan video dari tombol Bagikan di YouTube.",
+      "Tempel di kolom tautan di atas, lalu tekan Download.",
+      "Pilih kualitas atau format audio yang tersedia, lalu unduh.",
+    ],
+    note: "Layanan diproses otomatis di server. Tautan unduhan bersifat sementara. Video privat tidak dapat diunduh.",
+  },
+  instagram: {
+    heading: "Download Video Instagram",
+    label: "Tautan postingan Instagram",
+    placeholder: "Tempel tautan Reels atau postingan Instagram",
+    highlights: [
+      { title: "Reels & Video", desc: "Ambil video publik dari Reels maupun postingan feed Instagram." },
+      { title: "Pilih Kualitas", desc: "Pilih format atau resolusi yang tersedia sebelum menyimpan file." },
+      { title: "Tanpa Aplikasi", desc: "Bisa langsung digunakan dari browser di desktop maupun HP." },
+    ],
+    steps: [
+      "Salin tautan Reels atau postingan publik dari Instagram.",
+      "Tempel di kolom tautan di atas, lalu tekan Download.",
+      "Pilih kualitas atau format yang tersedia, lalu simpan file.",
+    ],
+    note: "Hanya konten publik yang dapat diambil. Tautan unduhan bersifat sementara, jadi segera simpan setelah hasil muncul.",
+  },
+  facebook: {
+    heading: "Download Video Facebook",
+    label: "Tautan video Facebook",
+    placeholder: "Tempel tautan facebook.com atau fb.watch",
+    highlights: [
+      { title: "Tautan Pendek", desc: "Mendukung URL penuh <code>facebook.com</code> maupun tautan pendek <code>fb.watch</code>." },
+      { title: "Pilih Kualitas", desc: "Pilih resolusi MP4 yang tersedia langsung dari hasil pencarian." },
+      { title: "Tanpa Aplikasi", desc: "Bisa langsung digunakan dari browser di desktop maupun HP." },
+    ],
+    steps: [
+      "Salin tautan video publik dari Facebook.",
+      "Tempel di kolom tautan di atas, lalu tekan Download.",
+      "Pilih kualitas atau format yang tersedia, lalu simpan file.",
+    ],
+    note: "Hanya video publik yang dapat diambil. Tautan unduhan bersifat sementara, jadi segera simpan setelah hasil muncul.",
+  },
+  x: {
+    heading: "Download Video X (Twitter)",
+    label: "Tautan postingan X atau Twitter",
+    placeholder: "Tempel tautan x.com atau twitter.com",
+    highlights: [
+      { title: "X & Twitter", desc: "Otomatis mengenali tautan dari <code>x.com</code> maupun <code>twitter.com</code>." },
+      { title: "Pilih Kualitas", desc: "Pilih resolusi video yang tersedia langsung dari postingan publik." },
+      { title: "Tanpa Aplikasi", desc: "Bisa langsung digunakan dari browser di desktop maupun HP." },
+    ],
+    steps: [
+      "Salin tautan postingan video publik dari X (Twitter).",
+      "Tempel di kolom tautan di atas, lalu tekan Download.",
+      "Pilih kualitas atau format yang tersedia, lalu simpan file.",
+    ],
+    note: "Hanya postingan publik yang dapat diambil. Tautan unduhan bersifat sementara, jadi segera simpan setelah hasil muncul.",
+  },
+};
+
+function renderHomeView() {
+  return `
+    <section class="hero-band hero-landing" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <h1 id="page-title">Pilih platform. Simpan file.</h1>
+        <p class="hero-lead">
+          Unduh video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X langsung dari browser.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#/tiktok" class="primary-btn" data-route="tiktok">Buka TikTok Downloader</a>
+          <a href="#/youtube" class="ghost-btn hero-ghost-btn" data-route="youtube">Buka YouTube Downloader</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="page">
+      <div class="platforms-header">
+        <h2 id="platforms-title">Pilih downloader</h2>
+        <p>Lima platform siap dipakai langsung dari browser.</p>
+      </div>
+
+      <section class="platform-grid" aria-labelledby="platforms-title">
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>TikTok</h2>
+            <span class="platform-tag platform-tag-ready">HD &amp; Foto</span>
+          </div>
+          <p class="platform-desc">
+            Unduh video MP4 (tersedia opsi HD), pilih foto slide satu per satu, atau simpan audionya.
+          </p>
+          <a href="#/tiktok" class="primary-btn platform-btn" data-route="tiktok">Buka TikTok Downloader</a>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>YouTube</h2>
+            <span class="platform-tag">3 / hari</span>
+          </div>
+          <p class="platform-desc">
+            Pilih resolusi video MP4 atau format audio dari tautan <code>youtube.com</code> dan <code>youtu.be</code>.
+          </p>
+          <a href="#/youtube" class="secondary-btn platform-btn" data-route="youtube">Buka YouTube Downloader</a>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>Instagram</h2>
+            <span class="platform-tag platform-tag-ready">Online</span>
+          </div>
+          <p class="platform-desc">
+            Simpan video Reels dan postingan publik dari tautan <code>instagram.com</code>.
+          </p>
+          <a href="#/instagram" class="secondary-btn platform-btn" data-route="instagram">Buka Instagram Downloader</a>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>Facebook</h2>
+            <span class="platform-tag platform-tag-ready">Online</span>
+          </div>
+          <p class="platform-desc">
+            Unduh video publik dari <code>facebook.com</code> maupun tautan pendek <code>fb.watch</code>.
+          </p>
+          <a href="#/facebook" class="secondary-btn platform-btn" data-route="facebook">Buka Facebook Downloader</a>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>X (Twitter)</h2>
+            <span class="platform-tag platform-tag-ready">Online</span>
+          </div>
+          <p class="platform-desc">
+            Ambil video publik dari tautan <code>x.com</code> atau <code>twitter.com</code>.
+          </p>
+          <a href="#/x" class="secondary-btn platform-btn" data-route="x">Buka X Downloader</a>
+        </article>
+      </section>
+
+      <section class="info-band" aria-label="Catatan penggunaan">
+        <div class="info-primary">
+          <h2>Cara mulai</h2>
+          <ol class="steps">
+            <li>Pilih platform yang ingin kamu unduh pada kartu di atas.</li>
+            <li>Salin tautan postingan publik lalu tempel di kolom yang tersedia.</li>
+            <li>Pilih kualitas atau file yang diinginkan lalu simpan.</li>
+          </ol>
+        </div>
+        <div class="info-side">
+          <h2>Catatan layanan</h2>
+          <p>
+            Hanya konten publik yang dapat diambil. Tautan unduhan bersifat sementara,
+            jadi segera simpan file setelah hasil muncul.
+          </p>
+          <span class="meta-label">Tanpa akun</span>
+        </div>
+      </section>
+    </div>
+  `;
 }
 
+function renderAboutView() {
+  return `
+    <section class="hero-band" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <h1 id="page-title">Tentang SnapMedia</h1>
+        <p class="hero-lead">
+          Aplikasi web sederhana untuk mengunduh konten publik dari TikTok, YouTube, Instagram, Facebook, dan X langsung dari browser tanpa login.
+        </p>
+      </div>
+    </section>
+
+    <div class="page">
+      <section class="about-grid" aria-label="Informasi pembuat dan proyek">
+        <article class="platform-card">
+          <div class="author-row">
+            <img
+              class="author-avatar"
+              src="https://github.com/vannnemcee.png?size=160"
+              alt="Foto profil GitHub VetzDev"
+              width="72"
+              height="72"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="author-head">
+              <h2>Dibuat oleh VetzDev</h2>
+              <span class="author-handle">@vannnemcee</span>
+            </div>
+            <span class="platform-tag platform-tag-ready">Open Source</span>
+          </div>
+          <p class="platform-desc">
+            SnapMedia Downloader dikembangkan oleh <strong>VetzDev</strong> sebagai proyek web terbuka berlisensi MIT.
+            Kode sumber dapat dilihat, dipelajari, dan dijalankan sendiri baik secara online maupun lokal.
+          </p>
+          <div class="about-actions">
+            <a href="https://github.com/vannnemcee" target="_blank" rel="noopener noreferrer" class="primary-btn">Profil GitHub</a>
+            <a href="https://github.com/vannnemcee/snapmedia-downloader" target="_blank" rel="noopener noreferrer" class="secondary-btn">Lihat Repository</a>
+          </div>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-card-top">
+            <h2>Platform yang didukung</h2>
+            <span class="platform-tag">v1.0</span>
+          </div>
+          <ul class="platform-list">
+            <li><strong>TikTok:</strong> video MP4 (tersedia opsi HD), slide foto satu per satu, dan audio.</li>
+            <li><strong>YouTube:</strong> pilih kualitas MP4 atau audio dengan batas 3 unduhan per hari.</li>
+            <li><strong>Instagram, Facebook &amp; X:</strong> unduh video publik langsung dari tautan postingan.</li>
+          </ul>
+          <a href="#/" class="secondary-btn platform-btn" data-route="home">Kembali ke Beranda</a>
+        </article>
+      </section>
+
+      <section class="info-band" aria-label="Catatan privasi dan lisensi">
+        <div class="info-primary">
+          <h2>Privasi &amp; penyimpanan</h2>
+          <p>
+            SnapMedia Downloader tidak meminta akun dan tidak menyimpan file media maupun tautan yang kamu tempel di server sendiri.
+            Riwayat tautan terakhir hanya tersimpan secara lokal di browser kamu (<code>localStorage</code>) dan dapat dihapus kapan saja.
+          </p>
+        </div>
+        <div class="info-side">
+          <h2>Lisensi &amp; kode</h2>
+          <p>
+            Seluruh kode proyek dirilis di bawah lisensi MIT. Gunakan hanya untuk konten publik,
+            milik pribadi, atau yang memiliki izin dari pemiliknya.
+          </p>
+          <span class="meta-label">MIT License · 2026</span>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderDownloaderView(platform) {
+  const meta = DOWNLOADER_META[platform];
+  const label = PLATFORM_LABELS[platform];
+
+  return `
+    <section class="hero-band" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <h1 id="page-title">${meta.heading}</h1>
+
+        <form id="downloadForm" class="downloader-bar" novalidate>
+          <label class="sr-only" for="urlInput">${meta.label}</label>
+          <div class="input-wrap" id="inputWrap">
+            <input
+              type="url"
+              id="urlInput"
+              name="urlInput"
+              placeholder="${meta.placeholder}"
+              autocomplete="off"
+              spellcheck="false"
+              inputmode="url"
+              aria-describedby="urlHint"
+            />
+            <button type="button" id="clearBtn" class="icon-btn" title="Hapus tautan" aria-label="Hapus tautan" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+            <button type="button" id="pasteBtn" class="paste-btn" aria-label="Tempel tautan dari clipboard">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Tempel</span>
+            </button>
+            <button type="submit" id="submitBtn" class="primary-btn">
+              <span class="btn-label">Download</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+          </div>
+        </form>
+
+        <p class="hint" id="urlHint" data-state="idle"></p>
+        ${platform !== "tiktok" ? '<p class="server-status" id="serverStatus" hidden></p>' : ""}
+      </div>
+    </section>
+
+    <div class="page">
+      <div class="result" id="result" aria-live="polite"></div>
+
+      <section class="highlights" aria-label="Fitur ${label} Downloader">
+        ${meta.highlights
+          .map(
+            (item) => `
+          <div class="highlight-item">
+            <h2>${item.title}</h2>
+            <p>${item.desc}</p>
+          </div>`
+          )
+          .join("")}
+      </section>
+
+      <section class="history-section" id="historySection" aria-label="Riwayat ${label}" hidden>
+        <div class="history-header">
+          <div>
+            <h2>Riwayat lokal</h2>
+            <p class="history-note">Tersimpan di browser ini saja.</p>
+          </div>
+          <button type="button" class="text-btn" id="clearHistoryBtn">Hapus riwayat</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+
+      <section class="info-band" aria-label="Panduan ${label} Downloader">
+        <div class="info-primary">
+          <h2>Cara pakai</h2>
+          <ol class="steps">
+            ${meta.steps.map((step) => `<li>${step}</li>`).join("")}
+          </ol>
+        </div>
+        <div class="info-side">
+          <h2>Catatan layanan</h2>
+          <p>${meta.note}</p>
+          <span class="meta-label">Tanpa akun</span>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/* Downloader behavior */
 function initDownloaderPage(platform) {
   const form = document.getElementById("downloadForm");
   const urlInput = document.getElementById("urlInput");
@@ -258,20 +728,8 @@ function initDownloaderPage(platform) {
   const serverStatus = document.getElementById("serverStatus");
 
   const historySection = document.getElementById("historySection");
-  const navHistory = document.getElementById("navHistory");
-  const mobileNavHistory = document.getElementById("mobileNavHistory");
   const historyList = document.getElementById("historyList");
   const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-
-  const lightbox = document.getElementById("lightbox");
-  const lightboxBackdrop = document.getElementById("lightboxBackdrop");
-  const lightboxClose = document.getElementById("lightboxClose");
-  const lightboxCounter = document.getElementById("lightboxCounter");
-  const lightboxImg = document.getElementById("lightboxImg");
-  const lightboxCaption = document.getElementById("lightboxCaption");
-  const lightboxPrev = document.getElementById("lightboxPrev");
-  const lightboxNext = document.getElementById("lightboxNext");
-  const lightboxDownload = document.getElementById("lightboxDownload");
 
   const HISTORY_KEY = `media_downloader_history_${platform}_v1`;
   const MAX_HISTORY = 5;
@@ -295,7 +753,7 @@ function initDownloaderPage(platform) {
         return Math.max(0, Math.floor(parsed.count));
       }
     } catch {
-      // abaikan error storage
+      // abaikan
     }
     return 0;
   }
@@ -308,10 +766,9 @@ function initDownloaderPage(platform) {
         JSON.stringify({ date: getTodayKey(), count: nextCount })
       );
     } catch {
-      // abaikan error storage
+      // abaikan
     }
     updateQuotaBadge();
-    return nextCount;
   }
 
   function getYouTubeRemaining() {
@@ -331,13 +788,6 @@ function initDownloaderPage(platform) {
       serverStatus.textContent = `Batas harian tercapai (0/${YT_DAILY_LIMIT}). Coba lagi besok.`;
     }
   }
-
-  let lightboxState = {
-    images: [],
-    index: 0,
-    baseId: "tiktok",
-    lastFocus: null,
-  };
 
   function setLoading(isLoading) {
     submitBtn.disabled = isLoading;
@@ -399,9 +849,7 @@ function initDownloaderPage(platform) {
     }
   }
 
-  // Kosongkan ("") agar otomatis memilih:
-  // - Netlify Function (/.netlify/functions/youtube) saat di-deploy online
-  // - Server lokal (node server.js) saat dibuka di localhost:3000 / 127.0.0.1:3000
+  // Kosongkan ("") agar otomatis memakai Netlify Function saat online dan server.js di lokal port 3000.
   const YOUTUBE_API_BASE = "";
 
   function isLocalServer() {
@@ -413,18 +861,12 @@ function initDownloaderPage(platform) {
   }
 
   function getApiBase() {
-    if (YOUTUBE_API_BASE) {
-      return YOUTUBE_API_BASE.replace(/\/+$/, "");
-    }
+    if (YOUTUBE_API_BASE) return YOUTUBE_API_BASE.replace(/\/+$/, "");
     return isLocalServer() ? "" : "http://127.0.0.1:3000";
   }
 
   function useNetlifyFunction() {
-    return (
-      !YOUTUBE_API_BASE &&
-      window.location.protocol === "https:" &&
-      !isLocalServer()
-    );
+    return !YOUTUBE_API_BASE && window.location.protocol === "https:" && !isLocalServer();
   }
 
   function makeCode(text) {
@@ -570,43 +1012,6 @@ function initDownloaderPage(platform) {
     return `${mins}:${String(secs).padStart(2, "0")}`;
   }
 
-  function getImageExtension(url) {
-    try {
-      const path = new URL(url).pathname.toLowerCase();
-      if (path.endsWith(".png")) return "png";
-      if (path.endsWith(".webp")) return "webp";
-      if (path.endsWith(".jpeg")) return "jpeg";
-    } catch {
-      // fallback ke jpg
-    }
-    return "jpg";
-  }
-
-  async function triggerFileDownload(fileUrl, filename, buttonEl) {
-    const originalText = buttonEl.textContent;
-    buttonEl.disabled = true;
-    buttonEl.textContent = "Menyimpan...";
-
-    try {
-      const res = await fetch(fileUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
-    } catch {
-      window.open(fileUrl, "_blank", "noopener,noreferrer");
-    } finally {
-      buttonEl.disabled = false;
-      buttonEl.textContent = originalText;
-    }
-  }
-
   function loadHistory() {
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
@@ -623,7 +1028,7 @@ function initDownloaderPage(platform) {
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
     } catch {
-      // abaikan jika storage penuh/diblokir
+      // abaikan
     }
     renderHistory();
   }
@@ -632,8 +1037,6 @@ function initDownloaderPage(platform) {
     const items = loadHistory();
     historyList.replaceChildren();
     historySection.hidden = items.length === 0;
-    if (navHistory) navHistory.hidden = items.length === 0;
-    if (mobileNavHistory) mobileNavHistory.hidden = items.length === 0;
 
     items.forEach((item) => {
       const li = document.createElement("li");
@@ -654,7 +1057,7 @@ function initDownloaderPage(platform) {
           : item.kind === "youtube"
             ? "YouTube"
             : item.kind === "social"
-              ? item.label || "IG / FB / X"
+              ? item.label || PLATFORM_LABELS[platform]
               : "Video MP4";
 
       meta.append(title, sub);
@@ -680,51 +1083,6 @@ function initDownloaderPage(platform) {
     updateInputFeedback();
     resultBox.replaceChildren();
     urlInput.focus();
-  }
-
-  /* Lightbox (TikTok only) */
-  function updateLightboxView() {
-    if (!lightbox) return;
-    const total = lightboxState.images.length;
-    const current = lightboxState.index;
-    lightboxCounter.textContent = `Foto ${current + 1} dari ${total}`;
-    lightboxImg.src = lightboxState.images[current];
-    lightboxImg.alt = `Pratinjau foto ${current + 1} dari ${total}`;
-    lightboxPrev.disabled = current <= 0;
-    lightboxNext.disabled = current >= total - 1;
-    lightboxCaption.textContent = "Gunakan tombol panah kiri/kanan atau Esc untuk menutup.";
-    lightboxDownload.disabled = false;
-    lightboxDownload.textContent = "Unduh foto ini";
-  }
-
-  function openLightbox(images, index, baseId = "tiktok") {
-    if (!lightbox) return;
-    lightboxState = {
-      images,
-      index,
-      baseId,
-      lastFocus: document.activeElement,
-    };
-    updateLightboxView();
-    lightbox.hidden = false;
-    document.body.classList.add("no-scroll");
-    lightboxClose.focus();
-  }
-
-  function closeLightbox() {
-    if (!lightbox || lightbox.hidden) return;
-    lightbox.hidden = true;
-    document.body.classList.remove("no-scroll");
-    if (lightboxState.lastFocus && typeof lightboxState.lastFocus.focus === "function") {
-      lightboxState.lastFocus.focus();
-    }
-  }
-
-  function stepLightbox(delta) {
-    const next = lightboxState.index + delta;
-    if (next < 0 || next >= lightboxState.images.length) return;
-    lightboxState.index = next;
-    updateLightboxView();
   }
 
   function buildPhotoGallery(container, { authorName, caption, images, baseId, audioUrl }) {
@@ -991,7 +1349,7 @@ function initDownloaderPage(platform) {
     resultBox.append(card);
   }
 
-  function showYouTubePreview(info, sourceUrl, apiBase) {
+  function showMediaPreview(info, sourceUrl, apiBase) {
     resultBox.replaceChildren();
 
     const card = document.createElement("div");
@@ -1003,7 +1361,7 @@ function initDownloaderPage(platform) {
     if (info.thumbnail && isSafeHttpUrl(info.thumbnail)) {
       const img = document.createElement("img");
       img.src = info.thumbnail;
-      img.alt = info.title ? `Thumbnail ${info.title}` : "Thumbnail video YouTube";
+      img.alt = info.title ? `Thumbnail ${info.title}` : "Thumbnail media";
       thumbWrap.append(img);
     }
 
@@ -1019,13 +1377,14 @@ function initDownloaderPage(platform) {
 
     const title = document.createElement("p");
     title.className = "preview-title";
-    title.textContent = info.title || "Video YouTube siap diunduh.";
+    title.textContent = info.title || "Media siap diunduh.";
     details.append(title);
 
     const durationText = formatDuration(info.duration);
     const meta = document.createElement("p");
     meta.className = "preview-meta";
-    meta.textContent = durationText ? `YouTube · Durasi ${durationText}` : "YouTube";
+    const platformName = info.platformLabel || PLATFORM_LABELS[platform];
+    meta.textContent = durationText ? `${platformName} · Durasi ${durationText}` : platformName;
     details.append(meta);
 
     const formats =
@@ -1038,11 +1397,11 @@ function initDownloaderPage(platform) {
 
     const formatLabel = document.createElement("label");
     formatLabel.className = "yt-format-label";
-    formatLabel.htmlFor = "ytFormatSelect";
+    formatLabel.htmlFor = "mediaFormatSelect";
     formatLabel.textContent = "Pilih kualitas / format";
 
     const select = document.createElement("select");
-    select.id = "ytFormatSelect";
+    select.id = "mediaFormatSelect";
     select.className = "yt-select";
 
     formats.forEach((fmt, idx) => {
@@ -1073,7 +1432,7 @@ function initDownloaderPage(platform) {
           url: sourceUrl,
           formatId: chosen.id,
           ext: chosen.ext || "mp4",
-          title: info.title || "youtube-video",
+          title: info.title || "video",
         });
         downloadLink.href = `${apiBase}/api/youtube/download?${params.toString()}`;
         downloadLink.removeAttribute("target");
@@ -1154,7 +1513,7 @@ function initDownloaderPage(platform) {
     }
   }
 
-  async function pollVidKrakenFromBrowser(jobId, sourceUrl, keySlot) {
+  async function pollYouTubeJob(jobId, sourceUrl, keySlot) {
     showStatus("Sedang memproses video YouTube...", "info");
     for (let attempt = 0; attempt < 25; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -1200,13 +1559,13 @@ function initDownloaderPage(platform) {
       let payload = await res.json().catch(() => ({}));
 
       if (res.status === 202 && payload.jobId) {
-        payload = await pollVidKrakenFromBrowser(payload.jobId, url, payload.keySlot);
+        payload = await pollYouTubeJob(payload.jobId, url, payload.keySlot);
       } else if (!res.ok) {
         showStatus(payload.error || "Gagal mengambil info video YouTube.", "error");
         return;
       }
 
-      showYouTubePreview(payload, url, apiBase);
+      showMediaPreview(payload, url, apiBase);
       incrementYouTubeUsage();
       saveHistory({
         url,
@@ -1219,7 +1578,7 @@ function initDownloaderPage(platform) {
       showStatus(
         netlifyMode
           ? (err && err.message) || "Gagal terhubung ke layanan YouTube. Coba muat ulang halaman."
-          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/youtube-downloader.html.",
+          : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/#/youtube.",
         "error"
       );
     }
@@ -1234,12 +1593,12 @@ function initDownloaderPage(platform) {
         showStatus(payload.error || "Gagal mengambil media. Pastikan postingan bersifat publik.", "error");
         return;
       }
-      showYouTubePreview(payload, url, "");
+      showMediaPreview(payload, url, "");
       saveHistory({
         url,
         title: payload.title || url,
         kind: "social",
-        label: payload.platformLabel || "IG / FB / X",
+        label: payload.platformLabel || PLATFORM_LABELS[platform],
         count: 1,
       });
     } catch (err) {
@@ -1303,15 +1662,15 @@ function initDownloaderPage(platform) {
       serverStatus.hidden = false;
       serverStatus.dataset.state = "warn";
       serverStatus.textContent = netlifyMode
-        ? "Fungsi YouTube belum aktif. Pastikan sudah push netlify/functions/youtube.js."
+        ? "Fungsi YouTube belum aktif."
         : "Server lokal belum aktif. Jalankan node server.js untuk mengunduh dari YouTube.";
     }
   }
 
   async function download() {
     const url = urlInput.value.trim();
-
     const label = PLATFORM_LABELS[platform] || platform;
+
     if (!url) {
       showStatus(`Masukkan tautan ${label} terlebih dahulu.`, "error");
       pulseClass(inputWrap, "is-shake");
@@ -1396,37 +1755,60 @@ function initDownloaderPage(platform) {
     renderHistory();
   });
 
-  if (lightbox) {
-    lightboxBackdrop.addEventListener("click", closeLightbox);
-    lightboxClose.addEventListener("click", closeLightbox);
-    lightboxPrev.addEventListener("click", () => stepLightbox(-1));
-    lightboxNext.addEventListener("click", () => stepLightbox(1));
-    lightboxDownload.addEventListener("click", () => {
-      const imgUrl = lightboxState.images[lightboxState.index];
-      if (!imgUrl) return;
-      const ext = getImageExtension(imgUrl);
-      triggerFileDownload(
-        imgUrl,
-        `${lightboxState.baseId}-${lightboxState.index + 1}.${ext}`,
-        lightboxDownload
-      );
-    });
-  }
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && mobileMenu && !mobileMenu.hidden) {
-      setMobileMenuOpen(false);
-      if (menuToggle) menuToggle.focus();
-      return;
-    }
-    if (!lightbox || lightbox.hidden) return;
-    if (event.key === "Escape") closeLightbox();
-    if (event.key === "ArrowLeft") stepLightbox(-1);
-    if (event.key === "ArrowRight") stepLightbox(1);
-  });
-
   updateInputFeedback();
   renderHistory();
   checkYouTubeServer();
   checkSocialServer();
 }
+
+/* SPA Router */
+const appRoot = document.getElementById("app");
+const navLinks = document.querySelectorAll("[data-route]");
+
+function parseRoute() {
+  const hash = (window.location.hash || "#/").replace(/^#\/?/, "").trim().toLowerCase();
+  const clean = hash.split("?")[0].replace(/\/+$/, "");
+  if (!clean || clean === "home" || clean === "index.html") return "home";
+  if (clean === "tiktok" || clean === "tiktok-downloader") return "tiktok";
+  if (clean === "youtube" || clean === "youtube-downloader") return "youtube";
+  if (clean === "instagram" || clean === "instagram-downloader") return "instagram";
+  if (clean === "facebook" || clean === "facebook-downloader") return "facebook";
+  if (clean === "x" || clean === "twitter" || clean === "x-downloader") return "x";
+  if (clean === "about" || clean === "tentang") return "about";
+  return "home";
+}
+
+function renderRoute() {
+  const route = parseRoute();
+  document.body.dataset.page = route;
+  document.title = ROUTE_TITLES[route] || "SnapMedia Downloader";
+
+  // Update active nav link states
+  navLinks.forEach((link) => {
+    if (link.classList.contains("nav-link") || link.classList.contains("mobile-menu-link")) {
+      const isActive = link.dataset.route === route;
+      link.classList.toggle("is-active", isActive);
+      if (isActive) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+  });
+
+  setMobileMenuOpen(false);
+  closeLightbox();
+
+  if (route === "home") {
+    appRoot.innerHTML = renderHomeView();
+  } else if (route === "about") {
+    appRoot.innerHTML = renderAboutView();
+  } else {
+    appRoot.innerHTML = renderDownloaderView(route);
+    initDownloaderPage(route);
+  }
+
+  initScrollReveals();
+  initPaperTilt();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+window.addEventListener("hashchange", renderRoute);
+renderRoute();

@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="assets/css/style.css" />
   <script>try{var t=localStorage.getItem("snapmedia_theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 </head>
-<body data-page="home">
+<body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="#/" data-route="home">
         <span class="brand-mark" aria-hidden="true">
           <img src="assets/img/logo.svg" alt="" width="34" height="34" />
         </span>
@@ -27,13 +27,13 @@
       </a>
 
       <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="index.html" class="nav-link is-active" aria-current="page">Beranda</a>
-        <a href="tiktok-downloader.html" class="nav-link">TikTok</a>
-        <a href="youtube-downloader.html" class="nav-link">YouTube</a>
-        <a href="instagram-downloader.html" class="nav-link">Instagram</a>
-        <a href="facebook-downloader.html" class="nav-link">Facebook</a>
-        <a href="x-downloader.html" class="nav-link">X</a>
-        <a href="about.html" class="nav-link">Tentang</a>
+        <a href="#/" class="nav-link" data-route="home">Beranda</a>
+        <a href="#/tiktok" class="nav-link" data-route="tiktok">TikTok</a>
+        <a href="#/youtube" class="nav-link" data-route="youtube">YouTube</a>
+        <a href="#/instagram" class="nav-link" data-route="instagram">Instagram</a>
+        <a href="#/facebook" class="nav-link" data-route="facebook">Facebook</a>
+        <a href="#/x" class="nav-link" data-route="x">X</a>
+        <a href="#/about" class="nav-link" data-route="about">Tentang</a>
       </nav>
 
       <div class="header-actions">
@@ -65,124 +65,90 @@
     </div>
 
     <div class="mobile-menu" id="mobileMenu" hidden>
-      <a href="index.html" class="mobile-menu-link is-active" aria-current="page">Beranda</a>
-      <a href="tiktok-downloader.html" class="mobile-menu-link">TikTok Downloader</a>
-      <a href="youtube-downloader.html" class="mobile-menu-link">YouTube Downloader</a>
-      <a href="instagram-downloader.html" class="mobile-menu-link">Instagram Downloader</a>
-      <a href="facebook-downloader.html" class="mobile-menu-link">Facebook Downloader</a>
-      <a href="x-downloader.html" class="mobile-menu-link">X Downloader</a>
-      <a href="about.html" class="mobile-menu-link">Tentang</a>
+      <a href="#/" class="mobile-menu-link" data-route="home">Beranda</a>
+      <a href="#/tiktok" class="mobile-menu-link" data-route="tiktok">TikTok Downloader</a>
+      <a href="#/youtube" class="mobile-menu-link" data-route="youtube">YouTube Downloader</a>
+      <a href="#/instagram" class="mobile-menu-link" data-route="instagram">Instagram Downloader</a>
+      <a href="#/facebook" class="mobile-menu-link" data-route="facebook">Facebook Downloader</a>
+      <a href="#/x" class="mobile-menu-link" data-route="x">X Downloader</a>
+      <a href="#/about" class="mobile-menu-link" data-route="about">Tentang</a>
     </div>
   </header>
 
-  <main>
-    <section class="hero-band hero-landing" aria-labelledby="page-title">
-      <div class="hero-inner">
-        <h1 id="page-title">Pilih platform. Simpan file.</h1>
-        <p class="hero-lead">
-          Unduh video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X langsung dari browser.
-        </p>
-        <div class="hero-cta-row">
-          <a href="tiktok-downloader.html" class="primary-btn">Buka TikTok Downloader</a>
-          <a href="youtube-downloader.html" class="ghost-btn hero-ghost-btn">Buka YouTube Downloader</a>
-        </div>
-      </div>
-    </section>
-
-    <div class="page">
-      <div class="platforms-header">
-        <h2 id="platforms-title">Pilih downloader</h2>
-        <p>Lima platform siap dipakai langsung dari browser.</p>
-      </div>
-
-      <section class="platform-grid" aria-labelledby="platforms-title">
-        <article class="platform-card">
-          <div class="platform-card-top">
-            <h2>TikTok</h2>
-            <span class="platform-tag platform-tag-ready">HD &amp; Foto</span>
-          </div>
-          <p class="platform-desc">
-            Unduh video MP4 (tersedia opsi HD), pilih foto slide satu per satu, atau simpan audionya.
-          </p>
-          <a href="tiktok-downloader.html" class="primary-btn platform-btn">Buka TikTok Downloader</a>
-        </article>
-
-        <article class="platform-card">
-          <div class="platform-card-top">
-            <h2>YouTube</h2>
-            <span class="platform-tag">3 / hari</span>
-          </div>
-          <p class="platform-desc">
-            Pilih resolusi video MP4 atau format audio dari tautan <code>youtube.com</code> dan <code>youtu.be</code>.
-          </p>
-          <a href="youtube-downloader.html" class="secondary-btn platform-btn">Buka YouTube Downloader</a>
-        </article>
-
-        <article class="platform-card">
-          <div class="platform-card-top">
-            <h2>Instagram</h2>
-            <span class="platform-tag platform-tag-ready">Online</span>
-          </div>
-          <p class="platform-desc">
-            Simpan video Reels dan postingan publik dari tautan <code>instagram.com</code>.
-          </p>
-          <a href="instagram-downloader.html" class="secondary-btn platform-btn">Buka Instagram Downloader</a>
-        </article>
-
-        <article class="platform-card">
-          <div class="platform-card-top">
-            <h2>Facebook</h2>
-            <span class="platform-tag platform-tag-ready">Online</span>
-          </div>
-          <p class="platform-desc">
-            Unduh video publik dari <code>facebook.com</code> maupun tautan pendek <code>fb.watch</code>.
-          </p>
-          <a href="facebook-downloader.html" class="secondary-btn platform-btn">Buka Facebook Downloader</a>
-        </article>
-
-        <article class="platform-card">
-          <div class="platform-card-top">
-            <h2>X (Twitter)</h2>
-            <span class="platform-tag platform-tag-ready">Online</span>
-          </div>
-          <p class="platform-desc">
-            Ambil video publik dari tautan <code>x.com</code> atau <code>twitter.com</code>.
-          </p>
-          <a href="x-downloader.html" class="secondary-btn platform-btn">Buka X Downloader</a>
-        </article>
-      </section>
-
-      <section class="info-band" aria-label="Catatan penggunaan">
-        <div class="info-primary">
-          <h2>Cara mulai</h2>
-          <ol class="steps">
-            <li>Pilih platform yang ingin kamu unduh pada kartu di atas.</li>
-            <li>Salin tautan postingan publik lalu tempel di kolom yang tersedia.</li>
-            <li>Pilih kualitas atau file yang diinginkan lalu simpan.</li>
-          </ol>
-        </div>
-        <div class="info-side">
-          <h2>Catatan layanan</h2>
-          <p>
-            Hanya konten publik yang dapat diambil. Tautan unduhan bersifat sementara,
-            jadi segera simpan file setelah hasil muncul.
-          </p>
-          <span class="meta-label">Tanpa akun</span>
-        </div>
-      </section>
-    </div>
-  </main>
+  <main id="app"></main>
 
   <footer class="footer">
     <div class="footer-inner">
       <span>&copy; 2026 SnapMedia · Lisensi MIT · <a href="https://github.com/vannnemcee" target="_blank" rel="noopener noreferrer" class="footer-link">VetzDev</a></span>
       <div class="footer-links">
-        <a href="about.html" class="footer-link">Tentang</a>
+        <a href="#/about" class="footer-link" data-route="about">Tentang</a>
         <a href="https://github.com/vannnemcee/snapmedia-downloader" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Repo</a>
+        <a href="https://trakteer.id/VetzMC" target="_blank" rel="noopener noreferrer" class="footer-link">Support</a>
         <span>v1.0</span>
       </div>
     </div>
   </footer>
+
+  <!-- Lightbox pratinjau foto TikTok -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxCounter"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <span class="lightbox-counter" id="lightboxCounter">Foto 1 dari 1</span>
+        <button type="button" class="icon-btn lightbox-close" id="lightboxClose" aria-label="Tutup pratinjau">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav" id="lightboxPrev" aria-label="Foto sebelumnya">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="lightbox-media">
+          <img id="lightboxImg" src="" alt="" width="600" height="800" />
+        </div>
+        <button type="button" class="lightbox-nav" id="lightboxNext" aria-label="Foto berikutnya">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-bottom">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+        <button type="button" class="primary-btn lightbox-dl" id="lightboxDownload">
+          Unduh foto ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <a
+    href="https://trakteer.id/VetzMC"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="support-fab"
+    aria-label="Dukung di Trakteer"
+  >
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+      <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+      <line x1="6" y1="1" x2="6" y2="4" />
+      <line x1="10" y1="1" x2="10" y2="4" />
+      <line x1="14" y1="1" x2="14" y2="4" />
+    </svg>
+    <span>Support</span>
+  </a>
 
   <script src="assets/js/script.js" defer></script>
 </body>
