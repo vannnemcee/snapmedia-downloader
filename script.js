@@ -912,7 +912,7 @@ function initDownloaderPage(platform) {
   }
 
   async function pollVidKrakenFromBrowser(jobId, sourceUrl) {
-    showStatus("Memproses video lewat cadangan VidKraken...", "info");
+    showStatus("Sedang memproses video YouTube...", "info");
     for (let attempt = 0; attempt < 25; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const res = await fetch(
@@ -923,10 +923,10 @@ function initDownloaderPage(platform) {
         return data;
       }
       if (res.status !== 202) {
-        throw new Error(data.error || "VidKraken gagal memproses video.");
+        throw new Error(data.error || "Gagal memproses video YouTube.");
       }
     }
-    throw new Error("Waktu tunggu VidKraken habis. Silakan coba lagi.");
+    throw new Error("Waktu tunggu habis. Silakan coba lagi.");
   }
 
   async function fetchYouTube(url) {
@@ -986,18 +986,12 @@ function initDownloaderPage(platform) {
       const data = await res.json();
       serverStatus.hidden = false;
       if (data.provider === "apipedia" || data.provider === "vidkraken") {
-        if (data.apipedia && data.vidkraken) {
+        if (data.apipedia || data.vidkraken) {
           serverStatus.dataset.state = "ready";
-          serverStatus.textContent = "Layanan YouTube online aktif (APIPedia + cadangan VidKraken).";
-        } else if (data.apipedia) {
-          serverStatus.dataset.state = "ready";
-          serverStatus.textContent = "Layanan YouTube online aktif (APIPedia).";
-        } else if (data.vidkraken) {
-          serverStatus.dataset.state = "ready";
-          serverStatus.textContent = "Layanan YouTube online aktif (VidKraken).";
+          serverStatus.textContent = "Layanan YouTube aktif.";
         } else {
           serverStatus.dataset.state = "warn";
-          serverStatus.textContent = "APIPEDIA_API_KEY atau VIDKRAKEN_API_KEY belum diatur di Netlify.";
+          serverStatus.textContent = "Layanan YouTube belum dikonfigurasi.";
         }
       } else if (data.ytdlp) {
         serverStatus.dataset.state = "ready";

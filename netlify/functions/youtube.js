@@ -118,7 +118,7 @@ function buildVidKrakenResult(data, sourceUrl) {
     provider: "vidkraken",
     id: data.jobId || videoId,
     title: data.title || "Video YouTube siap diunduh",
-    channel: data.author || data.channel || "Via VidKraken",
+    channel: data.author || data.channel || "",
     duration: Number(data.duration) || 0,
     thumbnail: isSafeHttpUrl(data.thumbnail)
       ? data.thumbnail
@@ -131,7 +131,7 @@ function buildVidKrakenResult(data, sourceUrl) {
         kind: data.format === "audio" ? "audio" : "video",
         ext,
         label: size ? `${labelBase} (${size})` : labelBase,
-        note: "Via VidKraken (fallback)",
+        note: "Video YouTube",
         url: data.downloadUrl,
       },
     ],
@@ -360,15 +360,13 @@ exports.handler = async (event) => {
       }
       return jsonResponse(vkResult.status || 502, {
         error: apipediaError
-          ? `APIPedia gagal (${apipediaError}). Fallback VidKraken juga gagal (${vkResult.error}).`
+          ? "Gagal mengambil video YouTube saat ini. Coba lagi beberapa saat."
           : vkResult.error,
       });
     } catch (err) {
       console.error("VidKraken error:", err);
       return jsonResponse(502, {
-        error: apipediaError
-          ? `APIPedia gagal (${apipediaError}). Fallback VidKraken gagal dihubungi.`
-          : "Gagal terhubung ke VidKraken.",
+        error: "Gagal terhubung ke layanan YouTube. Coba lagi beberapa saat.",
       });
     }
   }
