@@ -795,7 +795,7 @@ code {
 
 .platform-btn {
   align-self: flex-start;
-  margin-top: 8px;
+  margin-top: auto;
 }
 
 /* Result surface */
