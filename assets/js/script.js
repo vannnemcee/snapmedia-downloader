@@ -462,9 +462,19 @@ function renderHomeView() {
           />
           <span class="hero-brand-name">SnapMedia</span>
         </div>
-        <h1 id="page-title">Pilih platform. Simpan file.</h1>
+        <h1 id="page-title">
+          Tempel linknya.<br />
+          Langsung
+          <span class="hl-underline">
+            tersimpan.
+            <svg viewBox="0 0 220 18" fill="none" aria-hidden="true" class="hl-stroke">
+              <path d="M4 9.5C58 4.2 146 3.5 216 7.5" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
+              <path d="M12 14.5C72 10.2 152 9.8 206 12.8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </span>
+        </h1>
         <p class="hero-lead">
-          Unduh video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X langsung dari browser.
+          SnapMedia adalah alat unduh <strong>gratis</strong> langsung di browser. Video HD, slide foto TikTok, YouTube, Instagram, Facebook, dan X tanpa aplikasi tambahan.
         </p>
         <div class="hero-cta-row">
           <a href="#/tiktok" class="primary-btn" data-route="tiktok">Buka TikTok Downloader</a>
