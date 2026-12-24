@@ -1,5 +1,64 @@
 const pageMode = document.body.dataset.page || "home";
 
+const THEME_KEY = "snapmedia_theme";
+const themeToggle = document.getElementById("themeToggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  if (isDark) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+  if (themeMeta) {
+    themeMeta.setAttribute("content", isDark ? "#1b1815" : "#f6f1e8");
+  }
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute(
+      "aria-label",
+      isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+    );
+    themeToggle.setAttribute(
+      "title",
+      isDark ? "Mode terang" : "Mode gelap"
+    );
+  }
+}
+
+(function initTheme() {
+  let saved = "";
+  try {
+    saved = localStorage.getItem(THEME_KEY) || "";
+  } catch {
+    saved = "";
+  }
+  if (saved === "dark" || saved === "light") {
+    applyTheme(saved);
+  } else if (
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  ) {
+    applyTheme("dark");
+  } else {
+    applyTheme("light");
+  }
+})();
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const next = isDark ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // abaikan jika storage diblokir
+    }
+  });
+}
+
 const menuToggle = document.getElementById("menuToggle");
 const mobileMenu = document.getElementById("mobileMenu");
 const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
