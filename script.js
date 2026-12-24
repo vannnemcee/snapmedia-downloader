@@ -260,7 +260,7 @@ function initDownloaderPage(platform) {
           ? detected.kind === "short"
             ? "Tautan pendek TikTok terdeteksi. Siap diunduh."
             : "Tautan TikTok terdeteksi. Siap diunduh."
-          : "Tautan YouTube terdeteksi. Siap diproses lewat server lokal.";
+          : "Tautan YouTube terdeteksi. Siap diproses.";
     } else if (detected && detected.platform !== platform) {
       inputWrap.dataset.state = "invalid";
       urlHint.dataset.state = "invalid";
@@ -911,6 +911,24 @@ function initDownloaderPage(platform) {
     }
   }
 
+  async function pollVidKrakenFromBrowser(jobId, sourceUrl) {
+    showStatus("Memproses video lewat cadangan VidKraken...", "info");
+    for (let attempt = 0; attempt < 25; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const res = await fetch(
+        `/.netlify/functions/youtube?pollJobId=${encodeURIComponent(jobId)}&url=${encodeURIComponent(sourceUrl)}`
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 200 && Array.isArray(data.formats)) {
+        return data;
+      }
+      if (res.status !== 202) {
+        throw new Error(data.error || "VidKraken gagal memproses video.");
+      }
+    }
+    throw new Error("Waktu tunggu VidKraken habis. Silakan coba lagi.");
+  }
+
   async function fetchYouTube(url) {
     const netlifyMode = useNetlifyFunction();
     const apiBase = getApiBase();
@@ -927,9 +945,11 @@ function initDownloaderPage(platform) {
 
     try {
       const res = await fetch(endpoint);
-      const payload = await res.json().catch(() => ({}));
+      let payload = await res.json().catch(() => ({}));
 
-      if (!res.ok) {
+      if (res.status === 202 && payload.jobId) {
+        payload = await pollVidKrakenFromBrowser(payload.jobId, url);
+      } else if (!res.ok) {
         showStatus(payload.error || "Gagal mengambil info video YouTube.", "error");
         return;
       }
@@ -945,7 +965,7 @@ function initDownloaderPage(platform) {
       console.error(err);
       showStatus(
         netlifyMode
-          ? "Gagal terhubung ke layanan YouTube. Coba muat ulang halaman."
+          ? (err && err.message) || "Gagal terhubung ke layanan YouTube. Coba muat ulang halaman."
           : "Server lokal belum berjalan. Jalankan `node server.js` di folder proyek lalu buka http://127.0.0.1:3000/youtube.html.",
         "error"
       );
@@ -965,13 +985,19 @@ function initDownloaderPage(platform) {
       if (!res.ok) throw new Error("not ok");
       const data = await res.json();
       serverStatus.hidden = false;
-      if (data.provider === "apipedia") {
-        if (data.configured) {
+      if (data.provider === "apipedia" || data.provider === "vidkraken") {
+        if (data.apipedia && data.vidkraken) {
+          serverStatus.dataset.state = "ready";
+          serverStatus.textContent = "Layanan YouTube online aktif (APIPedia + cadangan VidKraken).";
+        } else if (data.apipedia) {
           serverStatus.dataset.state = "ready";
           serverStatus.textContent = "Layanan YouTube online aktif (APIPedia).";
+        } else if (data.vidkraken) {
+          serverStatus.dataset.state = "ready";
+          serverStatus.textContent = "Layanan YouTube online aktif (VidKraken).";
         } else {
           serverStatus.dataset.state = "warn";
-          serverStatus.textContent = "APIPEDIA_API_KEY belum diatur di Environment variables Netlify.";
+          serverStatus.textContent = "APIPEDIA_API_KEY atau VIDKRAKEN_API_KEY belum diatur di Netlify.";
         }
       } else if (data.ytdlp) {
         serverStatus.dataset.state = "ready";
