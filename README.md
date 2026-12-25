@@ -1,6 +1,16 @@
-# SnapMedia Downloader
+<p align="center">
+  <img src="assets/img/logo.svg" alt="Logo SnapMedia" width="88" height="88" />
+</p>
 
-Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, slide foto, audio), **YouTube** (pilih kualitas MP4/audio dengan batas harian 5 unduhan per browser), **Instagram**, **Facebook**, dan **X (Twitter)**.
+<h1 align="center">SnapMedia Downloader</h1>
+
+<p align="center">
+  Aplikasi web downloader (Single Page App) untuk <strong>TikTok</strong> (video HD, standar, slide foto, audio), <strong>YouTube</strong> (pilih kualitas MP4/audio dengan batas harian 5 unduhan per browser), <strong>Instagram</strong>, <strong>Facebook</strong>, dan <strong>X (Twitter)</strong>.
+</p>
+
+<p align="center">
+  <a href="https://snapmedia-downloader.netlify.app/"><strong>https://snapmedia-downloader.netlify.app/</strong></a>
+</p>
 
 ## Struktur Folder
 
@@ -26,16 +36,16 @@ Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, s
 
 ## Routing (Single Page App)
 
-Semua halaman dikelola dari satu file `index.html` melalui hash route di `assets/js/script.js`:
-- `#/` — Beranda
-- `#/tiktok` — TikTok Downloader
-- `#/youtube` — YouTube Downloader
-- `#/instagram` — Instagram Downloader
-- `#/facebook` — Facebook Downloader
-- `#/x` — X (Twitter) Downloader
-- `#/about` — Tentang SnapMedia & pembuat (`VetzDev`)
+Semua halaman dikelola dari satu file `index.html` menggunakan History API (clean URL tanpa `#/`) di `assets/js/script.js`:
+- `/` - Beranda
+- `/tiktok-downloader` - TikTok Downloader
+- `/youtube-downloader` - YouTube Downloader
+- `/instagram-downloader` - Instagram Downloader
+- `/facebook-downloader` - Facebook Downloader
+- `/x-downloader` - X (Twitter) Downloader
+- `/tentang` - Tentang SnapMedia & pembuat (`VetzDev`)
 
-URL lama (`/tiktok`, `/youtube`, `/instagram`, `/facebook`, `/x`, `/tentang`) otomatis di-redirect lewat `netlify.toml`.
+URL lama (`/tiktok`, `/youtube`, `/instagram`, `/facebook`, `/x`, `/about`, `*-downloader.html`) otomatis di-redirect (301) ke URL bersih lewat `netlify.toml`, dan akses langsung/refresh halaman didukung oleh SPA fallback di `netlify.toml` maupun `server.js`.
 
 ## API & Environment Variables
 
