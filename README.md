@@ -20,7 +20,6 @@ Aplikasi web downloader (Single Page App) untuk **TikTok** (video HD, standar, s
 │       └── social.js           # Serverless function Instagram, Facebook & X
 ├── server.js                   # Server Node.js lokal (tanpa dependency npm)
 ├── netlify.toml                # Konfigurasi deploy & redirect Netlify
-├── Dockerfile                  # Konfigurasi Docker untuk backend YouTube (yt-dlp + ffmpeg)
 ├── DESIGN.md                   # Referensi sistem desain
 └── LICENSE                     # Lisensi MIT
 ```

@@ -597,6 +597,53 @@ body.is-drawer-open {
   padding: 58px 40px 64px;
 }
 
+.back-home-link {
+  position: absolute;
+  top: 20px;
+  left: 28px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-paper);
+  background: var(--surface-bright);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.back-home-link:hover {
+  background: var(--tertiary);
+  color: var(--on-accent);
+  transform: translate(-1px, -1px);
+}
+
+.back-home-link:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .back-home-link {
+    position: static;
+    margin: 0 auto 18px 0;
+    align-self: flex-start;
+  }
+
+  .hero-band:has(.back-home-link) {
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+  }
+}
+
 .hero-inner {
   width: 100%;
   max-width: 820px;
@@ -610,18 +657,63 @@ body.is-drawer-open {
   align-items: center;
   gap: 10px;
   margin-bottom: 20px;
-  animation: heroRise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .hero-logo {
   width: 84px;
   height: 84px;
   display: block;
+  will-change: transform, opacity;
+  animation: logoCenterToTop 2200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: transform 240ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.hero-brand .hero-kicker {
+  animation: heroRise 680ms 1150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .hero-brand:hover .hero-logo {
   transform: rotate(-6deg) scale(1.06);
+}
+
+@keyframes logoCenterToTop {
+  0% {
+    opacity: 0;
+    transform: translateY(108px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(108px) scale(1.26);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(108px) scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  @keyframes logoCenterToTop {
+    0% {
+      opacity: 0;
+      transform: translateY(72px) scale(0.85);
+    }
+    25% {
+      opacity: 1;
+      transform: translateY(72px) scale(1.18);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(72px) scale(1.15);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 }
 
 .hero-brand-name {
@@ -675,6 +767,11 @@ body.is-drawer-open {
   stroke-dasharray: 240;
   stroke-dashoffset: 240;
   animation: drawUnderline 580ms 260ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.hero-landing .hl-stroke path {
+  animation-duration: 1200ms;
+  animation-delay: 1900ms;
 }
 
 @keyframes drawUnderline {
@@ -1120,6 +1217,19 @@ code {
 .hero-inner > .hero-cta-row,
 .hero-inner > .hint {
   animation: heroRise 520ms 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Landing page syncs headline/copy slightly after logo glides up */
+.hero-landing .hero-inner > h1 {
+  animation: heroRise 740ms 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-landing .hero-inner > .hero-lead {
+  animation: heroRise 760ms 1520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-landing .hero-inner > .hero-cta-row {
+  animation: heroRise 760ms 1720ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .is-pop {

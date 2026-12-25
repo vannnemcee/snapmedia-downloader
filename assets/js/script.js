@@ -654,6 +654,10 @@ function renderHomeView() {
 function renderAboutView() {
   return `
     <section class="hero-band" aria-labelledby="page-title">
+      <a href="/" class="back-home-link" data-route="home">
+        <span aria-hidden="true">&larr;</span>
+        <span>Kembali ke Beranda</span>
+      </a>
       <div class="hero-inner">
         <h1 id="page-title">Tentang SnapMedia</h1>
         <p class="hero-lead">
@@ -732,6 +736,10 @@ function renderDownloaderView(platform) {
 
   return `
     <section class="hero-band" aria-labelledby="page-title">
+      <a href="/" class="back-home-link" data-route="home">
+        <span aria-hidden="true">&larr;</span>
+        <span>Kembali ke Beranda</span>
+      </a>
       <div class="hero-inner">
         <h1 id="page-title">${meta.heading}</h1>
 
